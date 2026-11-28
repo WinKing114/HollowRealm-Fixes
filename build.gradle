@@ -41,7 +41,7 @@ def compileJars = [
     new File(instanceMods, 'Placebo-1.20.1-8.6.3.jar'),
     new File(instanceMods, '[JEI物品管理器] jei-1.20.1-forge-15.56.0.205.jar'),
     new File(instanceMods, '[诡厄巫法] goety-2.5.60.5.jar'),
-    new File(instanceMods, 'fancymenu_forge_3.9.14_MC_1.20.1.jar'),
+    new File(instanceMods, 'fancymenu_forge_3.11.0_MC_1.20.1.jar'),
 ]
 
 def junitSpecs = [

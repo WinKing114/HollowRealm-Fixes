@@ -9,7 +9,9 @@
     "GoetyFocusCooldownMixin",
     "GoetySEHelperMixin",
     "GoetyMiscCapHelperMixin",
-    "GoetyLichdomHelperMixin"
+    "GoetyLichdomHelperMixin",
+    "CelestweaksLootTableGuardMixin",
+    "IllageAndSpillageAttributesGuardMixin"
   ],
   "client": [
     "ApotheosisJeiMixin",
@@ -17,7 +19,11 @@
     "LodestoneTooltipMixin",
     "ChatLineHeightGuardMixin",
     "FancyMenuGameRendererMixin",
-    "FancyMenuPoseStackMixin"
+    "FancyMenuPoseStackMixin",
+    "ImeMinecraftMixin",
+    "ImeEditBoxMixin",
+    "ImeAbstractWidgetMixin",
+    "ImeChatScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

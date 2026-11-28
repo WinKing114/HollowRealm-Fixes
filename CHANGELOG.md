@@ -4,6 +4,28 @@ All notable changes to **HollowRealm Fixes** (formerly **HR Fixes**, mod ID `hol
 
 ---
 
+## [2.4.0] — 2026-11-28
+
+Adds configurable Windows input-method switching, fullscreen input support and compatibility with Collections of Optimizations 6.0.8. Changes since 2.1.0 also address Celestweaks loot containers and repeated Illage and Spillage projectile attribute warnings.
+
+## [2.2.1] — 2026-11-26
+
+### Fixed
+- **Celestweaks LootTable Guard SRG Hotfix**: Corrected the target `LootParams.getOptionalParameter` SRG method name in `HRFixesMixinPlugin` from `m_287159_` (non-existent, which caused `NoSuchMethodError` on Lootr chest open / loot fill) to `m_287267_`, and added a fail-closed bytecode gate verifying `LootParams.m_287267_` against runtime/SRG class bytes.
+
+---
+
+## [2.2.0] — 2026-11-26
+
+### Added
+- **Celestweaks LootTable Optional-Parameter Guard (`CelestweaksLootTableGuardMixin`, `HRFixesMixinPlugin.applyCelestweaksLootTableGuard`)**:
+  - Rewrites `LootParams.getParameter(THIS_ENTITY)` (`m_287156_`) to `LootParams.getOptionalParameter(THIS_ENTITY)` (`m_287159_`) inside `celestweaks$afterFill` on `LootTable` (priority `2000`, SHA-256 audited against `celestweaks-beta-0.9.9a.jar`), preventing `NoSuchElementException: minecraft:this_entity` server crashes when dispensers or other non-player contexts unpack loot tables.
+
+### Changed
+- **FancyMenu 3.11.0 Compatibility**: Extended `FancyMenuGameRendererMixin` and `FancyMenuPoseStackMixin` audited version gates to include FancyMenu `3.11.0` (whose `MixinPoseStack.class` SHA-256 is unchanged from `3.9.14`), restoring the 3D world-rendering `PoseStack` allocation guard.
+
+---
+
 ## [2.1.0] — 2026-11-21
 
 ### Added

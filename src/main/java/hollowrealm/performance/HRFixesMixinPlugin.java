@@ -36,13 +36,14 @@ public final class HRFixesMixinPlugin implements IMixinConfigPlugin {
     private static final List<String> LODESTONE = List.of("1.20.1-1.6.4.1");
     private static final List<String> ATTRIBUTESLIB = List.of("1.3.7");
     private static final List<String> APOTHEOSIS = List.of("7.4.8");
-    private static final List<String> JEI = List.of("15.56.0.205");
-    private static final List<String> COO_OVERLAP = List.of("4.6", "5.5", "6.5");
+    private static final List<String> JEI = List.of("15.56.0.205", "15.57.0.207");
+    private static final List<String> COO_OVERLAP = List.of("4.6", "5.5", "6.0.6", "6.0.8", "6.5");
     private static final List<String> STRUCTURIFY = List.of("2.0.42", "2.0.43");
     private static final List<String> L2HOSTILITY = List.of("2.5.19");
     private static final List<String> L2DAMAGETRACKER = List.of("0.4.4");
-    private static final List<String> GOETY = List.of("2.5.60.5");
-    private static final List<String> FANCYMENU = List.of("3.9.14");
+    private static final List<String> GOETY = List.of("2.5.60.5", "2.5.60.6");
+    private static final List<String> FANCYMENU = List.of("3.9.14", "3.11.0");
+    private static final List<String> CELESTWEAKS = List.of("1.0.0");
 
     private static final String L2_KUBEJS_PLUGIN = "dev.xkmc.l2hostility.compat.kubejs.LHKJSPlugin";
     private static final String L2_KUBEJS_PLUGIN_PATH = "dev/xkmc/l2hostility/compat/kubejs/LHKJSPlugin.class";
@@ -92,6 +93,20 @@ public final class HRFixesMixinPlugin implements IMixinConfigPlugin {
     private static final String FANCYMENU_MODEL_VIEW_CHECK = "isRenderSystemModelViewStack_FancyMenu";
     private static final String FANCYMENU_GUARD_OWNER = "hollowrealm/performance/FancyMenuPoseStackGuard";
     private static final String FANCYMENU_GUARD_METHOD = "shouldSkipPoseStackTracking";
+
+    private static final String LOOT_TABLE = "net.minecraft.world.level.storage.loot.LootTable";
+    private static final String LOOT_PARAMS = "net.minecraft.world.level.storage.loot.LootParams";
+    private static final String CELESTWEAKS_LOOT_MIXIN_PATH = "com/theinvisguy/celestweaks/mixin/legacy/LootTableFillMixin.class";
+    private static final String CELESTWEAKS_LOOT_MIXIN_SHA256 = "f2cda0c506d45aa44cc5c675465ba7cdfc0c2584098e71670c8606bb071ef4e5";
+    private static final String LOOT_PARAMS_OWNER = "net/minecraft/world/level/storage/loot/LootParams";
+    private static final String LOOT_PARAMS_GET_REQUIRED = "m_287156_";
+    private static final String LOOT_PARAMS_GET_OPTIONAL = "m_287267_";
+    private static final String LOOT_PARAMS_GET_DESC = "(Lnet/minecraft/world/level/storage/loot/parameters/LootContextParam;)Ljava/lang/Object;";
+    private static final String COO_FANCYMENU_POSESTACK_CLASS = "com/misanthropy/collections_of_optimizations/mixin/fancymenu/MixinGuiGraphicsPoseStack.class";
+    private static final String DEFAULT_ATTRIBUTES = "net.minecraft.world.entity.ai.attributes.DefaultAttributes";
+    private static final String MINECRAFT_CLIENT = "net.minecraft.client.Minecraft";
+    private static final String EDIT_BOX = "net.minecraft.client.gui.components.EditBox";
+    private static final String ABSTRACT_WIDGET = "net.minecraft.client.gui.components.AbstractWidget";
 
     private static final ResourceLookup DEFAULT_LOOKUP = path -> {
         try (InputStream stream = MixinService.getService().getResourceAsStream(path)) {
@@ -237,6 +252,12 @@ public final class HRFixesMixinPlugin implements IMixinConfigPlugin {
             case "GoetyLichdomHelperMixin" -> goetyLichdomHelper(targetClassName);
             case "FancyMenuGameRendererMixin" -> fancyMenuGameRenderer(targetClassName);
             case "FancyMenuPoseStackMixin" -> fancyMenuPoseStack(targetClassName);
+            case "CelestweaksLootTableGuardMixin" -> celestweaksLootTableGuard(targetClassName);
+            case "IllageAndSpillageAttributesGuardMixin" -> illageAndSpillageAttributesGuard(targetClassName);
+            case "ImeMinecraftMixin" -> imeMinecraft(targetClassName);
+            case "ImeEditBoxMixin" -> imeEditBox(targetClassName);
+            case "ImeAbstractWidgetMixin" -> imeAbstractWidget(targetClassName);
+            case "ImeChatScreenMixin" -> imeChatScreen(targetClassName);
             default -> new Decision(false, "no audited gate for this mixin", true);
         };
     }
@@ -401,6 +422,9 @@ public final class HRFixesMixinPlugin implements IMixinConfigPlugin {
         if (!GAME_RENDERER.equals(targetClassName)) {
             return new Decision(false, "unexpected target class", true);
         }
+        if (isCoOFancyMenuPoseStackActive()) {
+            return new Decision(false, "CoO MixinGuiGraphicsPoseStack already handles FancyMenu PoseStack", false);
+        }
         Gate modGate = gate("fancymenu", FANCYMENU);
         if (modGate != null) {
             return skip(modGate);
@@ -419,6 +443,9 @@ public final class HRFixesMixinPlugin implements IMixinConfigPlugin {
         if (!POSE_STACK.equals(targetClassName)) {
             return new Decision(false, "unexpected target class", true);
         }
+        if (isCoOFancyMenuPoseStackActive()) {
+            return new Decision(false, "CoO MixinGuiGraphicsPoseStack already handles FancyMenu PoseStack", false);
+        }
         Gate modGate = gate("fancymenu", FANCYMENU);
         if (modGate != null) {
             return skip(modGate);
@@ -431,6 +458,88 @@ public final class HRFixesMixinPlugin implements IMixinConfigPlugin {
             return new Decision(false, "PoseStack SRG transform methods changed", true);
         }
         return apply("audited FancyMenu 3.9.14 PoseStack 3D world-rendering skip guard");
+    }
+
+    private static boolean isCoOFancyMenuPoseStackActive() {
+        try {
+            return versions().containsKey("collections_of_optimizations")
+                    && resource(COO_FANCYMENU_POSESTACK_CLASS) != null;
+        } catch (IOException ignored) {
+            return false;
+        }
+    }
+
+    private static Decision illageAndSpillageAttributesGuard(String targetClassName) {
+        if (!DEFAULT_ATTRIBUTES.equals(targetClassName)) {
+            return new Decision(false, "unexpected target class", true);
+        }
+        if (!versions().containsKey("illageandspillage")) {
+            return new Decision(false, "illageandspillage is not installed", false);
+        }
+        if (!hasStaticMethod(DEFAULT_ATTRIBUTES, "m_22299_", "(Lnet/minecraft/resources/ResourceLocation;)V")) {
+            return new Decision(false, "DefaultAttributes.m_22299_ missing; re-audit before enabling", true);
+        }
+        return apply("suppress illageandspillage:bone/axe non-living projectile attribute warning");
+    }
+
+    private static Decision imeMinecraft(String targetClassName) {
+        if (versions().containsKey("imblocker")) {
+            return new Decision(false, "external imblocker mod is installed", false);
+        }
+        if (!MINECRAFT_CLIENT.equals(targetClassName)) {
+            return new Decision(false, "unexpected target class", true);
+        }
+        if (!hasMethod(MINECRAFT_CLIENT, "m_91152_", "(Lnet/minecraft/client/gui/screens/Screen;)V")
+                || !hasMethod(MINECRAFT_CLIENT, "m_7440_", "(Z)V")
+                || !hasMethod(MINECRAFT_CLIENT, "m_91398_", "()V")) {
+            return new Decision(false, "Minecraft IME hook SRG methods changed", true);
+        }
+        return apply("audited Windows IMM32 screen/tick/window-focus guard");
+    }
+
+    private static Decision imeEditBox(String targetClassName) {
+        if (versions().containsKey("imblocker")) {
+            return new Decision(false, "external imblocker mod is installed", false);
+        }
+        if (!EDIT_BOX.equals(targetClassName)) {
+            return new Decision(false, "unexpected target class", true);
+        }
+        if (!hasMethod(EDIT_BOX, "m_93692_", "(Z)V")
+                || !hasMethod(EDIT_BOX, "m_94194_", "(Z)V")
+                || !hasMethod(EDIT_BOX, "m_94186_", "(Z)V")
+                || !hasMethod(EDIT_BOX, "m_94213_", "()Z")) {
+            return new Decision(false, "EditBox IME hook SRG methods changed", true);
+        }
+        return apply("audited Windows IMM32 EditBox focus guard");
+    }
+
+    private static Decision imeAbstractWidget(String targetClassName) {
+        if (versions().containsKey("imblocker")) {
+            return new Decision(false, "external imblocker mod is installed", false);
+        }
+        if (!ABSTRACT_WIDGET.equals(targetClassName)) {
+            return new Decision(false, "unexpected target class", true);
+        }
+        if (!hasMethod(ABSTRACT_WIDGET, "m_93692_", "(Z)V")
+                || !hasMethod(ABSTRACT_WIDGET, "m_93696_", "()Z")) {
+            return new Decision(false, "AbstractWidget IME hook SRG methods changed", true);
+        }
+        return apply("audited Windows IMM32 MultiLineEditBox focus guard");
+    }
+
+    private static Decision imeChatScreen(String targetClassName) {
+        if (versions().containsKey("imblocker")) {
+            return new Decision(false, "external imblocker mod is installed", false);
+        }
+        String chatScreen = "net.minecraft.client.gui.screens.ChatScreen";
+        if (!chatScreen.equals(targetClassName)) {
+            return new Decision(false, "unexpected target class", true);
+        }
+        if (!hasMethod(chatScreen, "m_7933_", "(III)Z")
+                || !hasMethod(chatScreen, "m_6375_", "(DDI)Z")) {
+            return new Decision(false, "ChatScreen IME hook SRG methods changed", true);
+        }
+        return apply("audited Windows IMM32 ChatScreen command-prefix guard");
     }
 
     private static boolean l2ClearCachesShape() {
@@ -535,6 +644,23 @@ public final class HRFixesMixinPlugin implements IMixinConfigPlugin {
                 && hasInstanceMethodOnNode(node, "m_85841_", "(FFF)V")
                 && hasInstanceMethodOnNode(node, "m_252781_", "(Lorg/joml/Quaternionf;)V")
                 && hasInstanceMethodOnNode(node, "m_252880_", "(FFF)V");
+    }
+
+    private static Decision celestweaksLootTableGuard(String targetClassName) {
+        if (!LOOT_TABLE.equals(targetClassName)) {
+            return new Decision(false, "unexpected target class", true);
+        }
+        Gate modGate = gate("celestweaks", CELESTWEAKS);
+        if (modGate != null) {
+            return skip(modGate);
+        }
+        if (!fingerprint(CELESTWEAKS_LOOT_MIXIN_PATH, CELESTWEAKS_LOOT_MIXIN_SHA256)) {
+            return new Decision(false, "Celestweaks LootTableFillMixin.class fingerprint changed; re-audit before enabling", true);
+        }
+        if (!hasMethod(LOOT_PARAMS, LOOT_PARAMS_GET_OPTIONAL, LOOT_PARAMS_GET_DESC)) {
+            return new Decision(false, "LootParams.m_287267_ (getOptionalParameter) missing; re-audit before enabling", true);
+        }
+        return apply("audited Celestweaks LootTableFillMixin fingerprint and LootParams.m_287267_");
     }
 
     private static byte[] resource(String path) throws IOException {
@@ -684,6 +810,8 @@ public final class HRFixesMixinPlugin implements IMixinConfigPlugin {
             applyLodestoneSynchronization(targetClass);
         } else if ("FancyMenuPoseStackMixin".equals(shortMixin) && POSE_STACK.equals(targetClassName)) {
             applyFancyMenuPoseStackGuard(targetClass);
+        } else if ("CelestweaksLootTableGuardMixin".equals(shortMixin) && LOOT_TABLE.equals(targetClassName)) {
+            applyCelestweaksLootTableGuard(targetClass);
         }
     }
 
@@ -761,6 +889,42 @@ public final class HRFixesMixinPlugin implements IMixinConfigPlugin {
             return true;
         } catch (RuntimeException ex) {
             LOG.error("FancyMenu PoseStack guard failed; leaving PoseStack unchanged", ex);
+            return false;
+        }
+    }
+
+    static boolean applyCelestweaksLootTableGuard(ClassNode targetClass) {
+        try {
+            if (targetClass == null || targetClass.methods == null) {
+                return false;
+            }
+            int patchedMethods = 0;
+            int patchedCalls = 0;
+            for (MethodNode method : targetClass.methods) {
+                if (method.name == null || !method.name.contains("celestweaks$afterFill") || method.instructions == null) {
+                    continue;
+                }
+                patchedMethods++;
+                for (AbstractInsnNode insn : method.instructions) {
+                    if (insn instanceof MethodInsnNode call
+                            && call.getOpcode() == Opcodes.INVOKEVIRTUAL
+                            && LOOT_PARAMS_OWNER.equals(call.owner)
+                            && LOOT_PARAMS_GET_REQUIRED.equals(call.name)
+                            && LOOT_PARAMS_GET_DESC.equals(call.desc)) {
+                        call.name = LOOT_PARAMS_GET_OPTIONAL;
+                        patchedCalls++;
+                    }
+                }
+            }
+            if (patchedMethods == 0) {
+                LOG.warn("SKIP Celestweaks LootTable guard: no celestweaks$afterFill method found on {}", targetClass.name);
+                return false;
+            }
+            LOG.info("Guarded Celestweaks LootTableFillMixin ({} method(s), {} LootParams.getOptionalParameter rewrite(s))",
+                    patchedMethods, patchedCalls);
+            return true;
+        } catch (RuntimeException ex) {
+            LOG.error("Celestweaks LootTable guard failed; leaving LootTable unchanged", ex);
             return false;
         }
     }

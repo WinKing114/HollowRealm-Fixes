@@ -3,7 +3,7 @@
   "modId": "hollowrealm_performance_compat",
   "displayName": "HollowRealm Fixes",
   "formerName": "HR Fixes",
-  "version": "2.1.0",
+  "version": "2.4.0",
   "note": "Machine-readable fix ledger; each live patch is independently gated by HRFixesMixinPlugin.",
   "source": "compiled from src/main/java (Java 17)",
   "livePatches": [
@@ -84,7 +84,7 @@
       "mixin": "FancyMenuGameRendererMixin",
       "target": "net.minecraft.client.renderer.GameRenderer",
       "side": "client",
-      "gate": "FANCYMENU 3.9.14 + MixinPoseStack.class SHA-256 + GameRenderer render/renderLevel SRG signatures",
+      "gate": "FANCYMENU (3.9.14 / 3.11.0) + MixinPoseStack.class SHA-256 + GameRenderer render/renderLevel SRG signatures",
       "fixes": "track GameRenderer.renderLevel entry/exit depth and frame boundaries on the client render thread"
     },
     {
@@ -92,8 +92,56 @@
       "mixin": "FancyMenuPoseStackMixin",
       "target": "com.mojang.blaze3d.vertex.PoseStack",
       "side": "client",
-      "gate": "FANCYMENU 3.9.14 + MixinPoseStack.class SHA-256 + PoseStack SRG signatures",
+      "gate": "FANCYMENU (3.9.14 / 3.11.0) + MixinPoseStack.class SHA-256 + PoseStack SRG signatures",
       "fixes": "skip FancyMenu PoseStack UI matrix stack allocations and ThreadLocal updates during 3D GameRenderer.renderLevel"
+    },
+    {
+      "id": "celestweaks_loot_table_guard",
+      "mixin": "CelestweaksLootTableGuardMixin",
+      "target": "net.minecraft.world.level.storage.loot.LootTable",
+      "side": "common",
+      "gate": "CELESTWEAKS 1.0.0 (celestweaks-beta-0.9.9a.jar) + LootTableFillMixin.class SHA-256 + LootParams.m_287267_ SRG check",
+      "fixes": "rewrite LootParams.getParameter(THIS_ENTITY) (m_287156_) to getOptionalParameter (m_287267_) in Celestweaks celestweaks$afterFill so non-player loot fills (e.g. Dispensers) do not throw NoSuchElementException"
+    },
+    {
+      "id": "illage_and_spillage_attributes_guard",
+      "mixin": "IllageAndSpillageAttributesGuardMixin",
+      "target": "net.minecraft.world.entity.ai.attributes.DefaultAttributes",
+      "side": "common",
+      "gate": "illageandspillage loaded + DefaultAttributes.m_22299_ check",
+      "fixes": "suppress repeated startup attribute validation warnings for non-living projectile entities illageandspillage:bone and illageandspillage:axe"
+    },
+    {
+      "id": "ime_minecraft_guard",
+      "mixin": "ImeMinecraftMixin",
+      "target": "net.minecraft.client.Minecraft",
+      "side": "client",
+      "gate": "Minecraft setScreen/setWindowActive/tick SRG signatures",
+      "fixes": "sync Windows IMM32 IME context on screen changes, window focus transitions, and client ticks"
+    },
+    {
+      "id": "ime_editbox_guard",
+      "mixin": "ImeEditBoxMixin",
+      "target": "net.minecraft.client.gui.components.EditBox",
+      "side": "client",
+      "gate": "EditBox setFocused/setVisible/setEditable/canConsumeInput SRG signatures",
+      "fixes": "enable/disable Windows IME immediately when vanilla/JEI EditBox focus or editability changes"
+    },
+    {
+      "id": "ime_abstract_widget_guard",
+      "mixin": "ImeAbstractWidgetMixin",
+      "target": "net.minecraft.client.gui.components.AbstractWidget",
+      "side": "client",
+      "gate": "AbstractWidget setFocused/isFocused SRG signatures",
+      "fixes": "track MultiLineEditBox focus changes for Windows IMM32 IME state"
+    },
+    {
+      "id": "ime_chat_screen_guard",
+      "mixin": "ImeChatScreenMixin",
+      "target": "net.minecraft.client.gui.screens.ChatScreen",
+      "side": "client",
+      "gate": "ChatScreen keyPressed/charTyped/mouseClicked SRG signatures",
+      "fixes": "detect command prefix regex (^/) in ChatScreen to switch IME to temporary English mode"
     }
   ],
   "systemPatches": [

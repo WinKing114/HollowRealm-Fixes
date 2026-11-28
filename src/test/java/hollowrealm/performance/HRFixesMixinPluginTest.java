@@ -31,17 +31,19 @@ class HRFixesMixinPluginTest {
 
     private static final Map<String, byte[]> REAL_CLASSES = new HashMap<>();
 
-    private static final Map<String, String> AUDITED_VERSIONS = Map.of(
-            "lodestone", "1.20.1-1.6.4.1",
-            "attributeslib", "1.3.7",
-            "apotheosis", "7.4.8",
-            "jei", "15.56.0.205",
-            "l2hostility", "2.5.19",
-            "l2damagetracker", "0.4.4",
-            "collections_of_optimizations", "5.5",
-            "structurify", "2.0.43",
-            "goety", "2.5.60.5",
-            "fancymenu", "3.9.14");
+    private static final Map<String, String> AUDITED_VERSIONS = Map.ofEntries(
+            Map.entry("lodestone", "1.20.1-1.6.4.1"),
+            Map.entry("attributeslib", "1.3.7"),
+            Map.entry("apotheosis", "7.4.8"),
+            Map.entry("jei", "15.57.0.207"),
+            Map.entry("l2hostility", "2.5.19"),
+            Map.entry("l2damagetracker", "0.4.4"),
+            Map.entry("collections_of_optimizations", "5.5"),
+            Map.entry("structurify", "2.0.43"),
+            Map.entry("goety", "2.5.60.6"),
+            Map.entry("fancymenu", "3.11.0"),
+            Map.entry("celestweaks", "1.0.0"),
+            Map.entry("illageandspillage", "1.0.0"));
 
     @BeforeAll
     static void loadRealTargetBytes() throws IOException {
@@ -53,23 +55,31 @@ class HRFixesMixinPluginTest {
                 "team/lodestar/lodestone/mixin/common/attributeslib/AttributeLibClientMixin.class");
         loadFromJar(modsDir.resolve("[神化] Apotheosis-1.20.1-7.4.8.jar"),
                 "dev/shadowsoffire/apotheosis/adventure/compat/AdventureJEIPlugin.class");
-        loadFromJar(modsDir.resolve("[JEI物品管理器] jei-1.20.1-forge-15.56.0.205.jar"),
+        loadFromJar(modsDir.resolve("[JEI物品管理器] jei-1.20.1-forge-15.57.0.207.jar"),
                 "mezz/jei/library/plugins/vanilla/anvil/SmithingRecipeCategory.class");
         loadFromJar(modsDir.resolve("[莱特兰-恶意] l2hostility-2.5.19.jar"),
                 "dev/xkmc/l2hostility/compat/kubejs/LHKJSPlugin.class");
         loadFromNestedJar(modsDir.resolve("[莱特兰-扩充] l2complements-2.6.1.jar"),
                 "META-INF/jarjar/l2damagetracker-0.4.4.jar",
                 "dev/xkmc/l2damagetracker/contents/attack/AttackEventHandler.class");
-        Path goetyJar = modsDir.resolve("[诡厄巫法] goety-2.5.60.5.jar");
+        Path goetyJar = modsDir.resolve("[诡厄巫法] goety-2.5.60.6.jar");
         loadFromJar(goetyJar, "com/Polarice3/Goety/common/capabilities/soulenergy/FocusCooldown.class");
         loadFromJar(goetyJar, "com/Polarice3/Goety/utils/SEHelper.class");
         loadFromJar(goetyJar, "com/Polarice3/Goety/utils/MiscCapHelper.class");
         loadFromJar(goetyJar, "com/Polarice3/Goety/utils/LichdomHelper.class");
-        loadFromJar(modsDir.resolve("fancymenu_forge_3.9.14_MC_1.20.1.jar"),
+        loadFromJar(modsDir.resolve("fancymenu_forge_3.11.0_MC_1.20.1.jar"),
                 "de/keksuccino/fancymenu/mixin/mixins/common/client/MixinPoseStack.class");
+        loadFromJar(modsDir.resolve("celestweaks-beta-0.9.9a.jar"),
+                "com/theinvisguy/celestweaks/mixin/legacy/LootTableFillMixin.class");
         loadFromJar(clientSrg, "net/minecraft/client/gui/components/ChatComponent.class");
         loadFromJar(clientSrg, "net/minecraft/client/renderer/GameRenderer.class");
         loadFromJar(clientSrg, "com/mojang/blaze3d/vertex/PoseStack.class");
+        loadFromJar(clientSrg, "net/minecraft/world/level/storage/loot/LootParams.class");
+        loadFromJar(clientSrg, "net/minecraft/world/entity/ai/attributes/DefaultAttributes.class");
+        loadFromJar(clientSrg, "net/minecraft/client/Minecraft.class");
+        loadFromJar(clientSrg, "net/minecraft/client/gui/components/EditBox.class");
+        loadFromJar(clientSrg, "net/minecraft/client/gui/components/AbstractWidget.class");
+        loadFromJar(clientSrg, "net/minecraft/client/gui/screens/ChatScreen.class");
     }
 
     private static void loadFromJar(Path jar, String entryName) throws IOException {
@@ -134,6 +144,8 @@ class HRFixesMixinPluginTest {
                 "hollowrealm.performance.mixin.FancyMenuGameRendererMixin"));
         assertTrue(plugin.shouldApplyMixin("com.mojang.blaze3d.vertex.PoseStack",
                 "hollowrealm.performance.mixin.FancyMenuPoseStackMixin"));
+        assertTrue(plugin.shouldApplyMixin("net.minecraft.world.level.storage.loot.LootTable",
+                "hollowrealm.performance.mixin.CelestweaksLootTableGuardMixin"));
     }
 
     @Test
@@ -181,7 +193,7 @@ class HRFixesMixinPluginTest {
         HRFixesMixinPlugin.setInstalledVersionsForTests(AUDITED_VERSIONS);
         HRFixesMixinPlugin.setResourceLookupForTests(path -> {
             byte[] raw = REAL_CLASSES.get(path);
-            if (raw != null && (path.endsWith("FocusCooldown.class") || path.endsWith("MixinPoseStack.class"))) {
+            if (raw != null && (path.endsWith("FocusCooldown.class") || path.endsWith("MixinPoseStack.class") || path.endsWith("LootTableFillMixin.class"))) {
                 byte[] mutated = raw.clone();
                 mutated[mutated.length - 1] ^= 0x01;
                 return mutated;
@@ -195,6 +207,8 @@ class HRFixesMixinPluginTest {
                 "hollowrealm.performance.mixin.FancyMenuGameRendererMixin"));
         assertFalse(mutatedPlugin.shouldApplyMixin("com.mojang.blaze3d.vertex.PoseStack",
                 "hollowrealm.performance.mixin.FancyMenuPoseStackMixin"));
+        assertFalse(mutatedPlugin.shouldApplyMixin("net.minecraft.world.level.storage.loot.LootTable",
+                "hollowrealm.performance.mixin.CelestweaksLootTableGuardMixin"));
 
         // Removed 1.x mixins must always fail closed
         assertFalse(plugin.shouldApplyMixin("cn.leolezury.eternalstarlight.common.network.SyncAttachmentsPacket",
@@ -250,5 +264,56 @@ class HRFixesMixinPluginTest {
         HRFixesMixinPlugin.resetVersionCacheForTests();
         HRFixesMixinPlugin.setInstalledVersionsForTests(Map.of("structurify", "2.0.43"));
         assertFalse(HRFixesMixinPlugin.shouldDisableStructurifyOverlap());
+
+        // Verify LootParams.class actually declares SRG m_287267_ (getOptionalParameter)
+        ClassNode lpNode = new ClassNode();
+        new ClassReader(REAL_CLASSES.get("net/minecraft/world/level/storage/loot/LootParams.class")).accept(lpNode, 0);
+        assertTrue(lpNode.methods.stream().anyMatch(m ->
+                "m_287267_".equals(m.name)
+                        && "(Lnet/minecraft/world/level/storage/loot/parameters/LootContextParam;)Ljava/lang/Object;".equals(m.desc)));
+
+        // Verify Celestweaks LootTableFillMixin optional-parameter rewrite
+        ClassNode ctNode = new ClassNode();
+        new ClassReader(REAL_CLASSES.get("com/theinvisguy/celestweaks/mixin/legacy/LootTableFillMixin.class")).accept(ctNode, 0);
+        assertTrue(HRFixesMixinPlugin.applyCelestweaksLootTableGuard(ctNode));
+        MethodNode afterFill = ctNode.methods.stream()
+                .filter(m -> m.name.contains("celestweaks$afterFill"))
+                .findFirst()
+                .orElseThrow();
+        boolean hasRequired = false;
+        boolean hasBadSrg = false;
+        boolean hasOptional = false;
+        for (var insn : afterFill.instructions) {
+            if (insn instanceof org.objectweb.asm.tree.MethodInsnNode call && "net/minecraft/world/level/storage/loot/LootParams".equals(call.owner)) {
+                if ("m_287156_".equals(call.name)) hasRequired = true;
+                if ("m_287159_".equals(call.name)) hasBadSrg = true;
+                if ("m_287267_".equals(call.name)) hasOptional = true;
+            }
+        }
+        assertFalse(hasRequired);
+        assertFalse(hasBadSrg);
+        assertTrue(hasOptional);
+
+        // Verify 2.3.0 IME + IllageAndSpillage mixins enable against real clientSrg classes
+        HRFixesMixinPlugin.setInstalledVersionsForTests(AUDITED_VERSIONS);
+        HRFixesMixinPlugin.setResourceLookupForTests(REAL_CLASSES::get);
+        HRFixesMixinPlugin plugin230 = new HRFixesMixinPlugin();
+        assertTrue(plugin230.shouldApplyMixin("net.minecraft.world.entity.ai.attributes.DefaultAttributes",
+                "hollowrealm.performance.mixin.IllageAndSpillageAttributesGuardMixin"));
+        assertTrue(plugin230.shouldApplyMixin("net.minecraft.client.Minecraft",
+                "hollowrealm.performance.mixin.ImeMinecraftMixin"));
+        assertTrue(plugin230.shouldApplyMixin("net.minecraft.client.gui.components.EditBox",
+                "hollowrealm.performance.mixin.ImeEditBoxMixin"));
+        assertTrue(plugin230.shouldApplyMixin("net.minecraft.client.gui.components.AbstractWidget",
+                "hollowrealm.performance.mixin.ImeAbstractWidgetMixin"));
+        assertTrue(plugin230.shouldApplyMixin("net.minecraft.client.gui.screens.ChatScreen",
+                "hollowrealm.performance.mixin.ImeChatScreenMixin"));
+
+        // Verify CoO 6.0.8 Structurify overlap gate
+        HRFixesMixinPlugin.resetVersionCacheForTests();
+        HRFixesMixinPlugin.setInstalledVersionsForTests(Map.of(
+                "collections_of_optimizations", "6.0.8",
+                "structurify", "2.0.43"));
+        assertTrue(HRFixesMixinPlugin.shouldDisableStructurifyOverlap());
     }
 }

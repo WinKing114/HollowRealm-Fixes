@@ -11,9 +11,9 @@ import sys
 import zipfile
 from pathlib import Path
 
-VERSION = "2.1.0"
+VERSION = "2.4.0"
 ARTIFACT_NAME = f"HollowRealm-Fixes-{VERSION}.jar"
-FIXED_ZIP_TIME = (2026, 11, 21, 12, 0, 0)
+FIXED_ZIP_TIME = (2026, 11, 26, 12, 0, 0)
 
 REPO_ROOT = Path(__file__).resolve().parent
 MODPACK_CODE_DIR = REPO_ROOT.parent
@@ -73,6 +73,7 @@ def resolve_compile_classpath() -> tuple[list[Path], Path]:
         MC_LIBS / "org/slf4j/slf4j-api/2.0.1/slf4j-api-2.0.1.jar",
         MC_LIBS / "org/apache/maven/maven-artifact/3.8.5/maven-artifact-3.8.5.jar",
         MC_LIBS / "com/mojang/datafixerupper/6.0.8/datafixerupper-6.0.8.jar",
+        MC_LIBS / "com/mojang/brigadier/1.1.8/brigadier-1.1.8.jar",
         MC_LIBS / "com/google/code/gson/gson/2.10/gson-2.10.jar",
         MC_LIBS / "com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar",
         MC_LIBS / "com/google/guava/guava/31.1-jre/guava-31.1-jre.jar",
@@ -81,9 +82,13 @@ def resolve_compile_classpath() -> tuple[list[Path], Path]:
         MC_LIBS / "net/minecraftforge/mergetool/1.1.5/mergetool-1.1.5-api.jar",
         INSTANCE_MODS / "[神化] Apotheosis-1.20.1-7.4.8.jar",
         INSTANCE_MODS / "Placebo-1.20.1-8.6.3.jar",
-        INSTANCE_MODS / "[JEI物品管理器] jei-1.20.1-forge-15.56.0.205.jar",
-        INSTANCE_MODS / "[诡厄巫法] goety-2.5.60.5.jar",
-        INSTANCE_MODS / "fancymenu_forge_3.9.14_MC_1.20.1.jar",
+        INSTANCE_MODS / "[JEI物品管理器] jei-1.20.1-forge-15.57.0.207.jar",
+        INSTANCE_MODS / "[诡厄巫法] goety-2.5.60.6.jar",
+        INSTANCE_MODS / "fancymenu_forge_3.11.0_MC_1.20.1.jar",
+        INSTANCE_MODS / "cloth-config-11.1.136-forge.jar",
+        MC_LIBS / "net/java/dev/jna/jna/5.12.1/jna-5.12.1.jar",
+        MC_LIBS / "net/java/dev/jna/jna-platform/5.12.1/jna-platform-5.12.1.jar",
+        MC_LIBS / "org/lwjgl/lwjgl-glfw/3.3.1/lwjgl-glfw-3.3.1.jar",
     ]
     missing = [str(p) for p in relative_libs if not p.is_file()]
     if missing:
