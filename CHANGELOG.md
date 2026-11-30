@@ -92,7 +92,7 @@ Internal build deployed to the HollowRealm instance; not published to CurseForge
 
 - Close `ChatLineHeightGuardMixin` divide-by-zero edge cases for line spacings in `(-1.0, -8/9)` (e.g. `-0.95`, where `(int)(9 * (spacing + 1)) == 0`), `Double.NaN` and `±Infinity` by validating `(int)(9.0 * (spacing + 1.0)) < 1` and `!Double.isFinite(spacing)`.
 
-[CurseForge file `9703293`](https://www.curseforge.com/minecraft/mc-mods/hollowrealm-fixes/files/9703293) · [GitHub tag `v2.0.1`](https://github.com/WinKing114/HR-Fixes/releases/tag/v2.0.1) · [Verification notes](docs/VERIFICATION-2.0.1.md) · [Release notes](docs/RELEASE-2.0.1.md)
+[CurseForge file `9703293`](https://www.curseforge.com/minecraft/mc-mods/hollowrealm-fixes/files/9703293) · [GitHub tag `v2.0.1`](https://github.com/WinKing114/HollowRealm-Fixes/releases/tag/v2.0.1) · [Verification notes](docs/VERIFICATION-2.0.1.md) · [Release notes](docs/RELEASE-2.0.1.md)
 
 ## [2.0.0] - 2026-11-15
 
@@ -107,7 +107,7 @@ Internal build deployed to the HollowRealm instance; not published to CurseForge
 
 - Remove 4 inactive or unaudited Mixins (`SorcererWorldgenRandomMixin`, `ZealotWorldgenRandomMixin`, `AttachmentClientMixin`, `QuestPanelLifecycleMixin`) and the orphaned `WorldgenRandom` helper class.
 
-[CurseForge file `9629391`](https://www.curseforge.com/minecraft/mc-mods/hollowrealm-fixes/files/9629391) · [GitHub tag `v2.0.0`](https://github.com/WinKing114/HR-Fixes/releases/tag/v2.0.0) · [Release notes](docs/RELEASE-2.0.0.md)
+[CurseForge file `9629391`](https://www.curseforge.com/minecraft/mc-mods/hollowrealm-fixes/files/9629391) · [GitHub tag `v2.0.0`](https://github.com/WinKing114/HollowRealm-Fixes/releases/tag/v2.0.0) · [Release notes](docs/RELEASE-2.0.0.md)
 
 ## [1.2.0] - 2026-11-03
 

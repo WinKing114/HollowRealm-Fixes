@@ -1,6 +1,6 @@
 # HollowRealm Fixes
 
-<img alt="Minecraft 1.20.1" src="https://img.shields.io/badge/Minecraft-1.20.1-5b9c51?style=flat"> <img alt="Forge 47.x" src="https://img.shields.io/badge/Forge-47.x-5b9c51?style=flat"> <a href="https://github.com/WinKing114/HR-Fixes"><img alt="GitHub source" src="https://img.shields.io/badge/GitHub-Source-5b9c51?style=flat"></a> <a href="https://www.curseforge.com/minecraft/mc-mods/hollowrealm-fixes"><img alt="CurseForge project" src="https://img.shields.io/badge/CurseForge-Project-5b9c51?style=flat"></a>
+<img alt="Minecraft 1.20.1" src="https://img.shields.io/badge/Minecraft-1.20.1-5b9c51?style=flat"> <img alt="Forge 47.x" src="https://img.shields.io/badge/Forge-47.x-5b9c51?style=flat"> <a href="https://github.com/WinKing114/HollowRealm-Fixes"><img alt="GitHub source" src="https://img.shields.io/badge/GitHub-Source-5b9c51?style=flat"></a> <a href="https://www.curseforge.com/minecraft/mc-mods/hollowrealm-fixes"><img alt="CurseForge project" src="https://img.shields.io/badge/CurseForge-Project-5b9c51?style=flat"></a>
 
 HollowRealm Fixes patches the crashes, broken integrations and input problems that HollowRealm's mod set produces on Minecraft 1.20.1 with Forge. It leaves recipes, loot, quests and balance alone. Every patch checks the mod it targets and skips itself when that mod is missing or is not the build it was written against, so an updated mod costs one log line instead of a failed start.
 
@@ -20,6 +20,6 @@ HollowRealm Fixes patches the crashes, broken integrations and input problems th
 
 Minecraft 1.20.1, Forge 47.x, Java 17. Put the JAR in `mods/` on the client, and on the server too if you want the loot, listener and attribute guards applied there; client-only patches skip on a dedicated server. Every patched mod is optional. Keep one JAR with mod ID `hollowrealm_performance_compat` and remove older `hr-fixes-*.jar` files. Input method settings are read from `config/hollowrealm-ime.json`, or edited in the Cloth Config screen when Cloth Config is installed.
 
-[CurseForge](https://www.curseforge.com/minecraft/mc-mods/hollowrealm-fixes) | [Changelog](CHANGELOG.md) | [Issues](https://github.com/WinKing114/HR-Fixes/issues)
+[CurseForge](https://www.curseforge.com/minecraft/mc-mods/hollowrealm-fixes) | [Changelog](CHANGELOG.md) | [Issues](https://github.com/WinKing114/HollowRealm-Fixes/issues)
 
 <a href="https://www.paypal.com/cgi-bin/webscr?cmd=_donations&amp;business=dubole114@gmail.com"><img alt="Donate via PayPal" src="https://img.shields.io/badge/PayPal-Donate-5b9c51?style=flat"></a>
