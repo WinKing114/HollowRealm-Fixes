@@ -1,37 +1,47 @@
-<p style="text-align:center;">
+<h1>HollowRealm Fixes</h1>
+
+<p>
   <img src="https://img.shields.io/badge/Minecraft-1.20.1-5b9c51?style=flat" alt="Minecraft 1.20.1" />
   <img src="https://img.shields.io/badge/Forge-47.x-5b9c51?style=flat" alt="Forge 47.x" />
-  <img src="https://img.shields.io/badge/Java-17-5b9c51?style=flat" alt="Java 17" />
-  <a href="https://github.com/WinKing114/HollowRealm-Fixes" rel="nofollow"><img src="https://img.shields.io/badge/GitHub-Source-5b9c51?style=flat" alt="GitHub source" /></a>
+  <img src="https://img.shields.io/badge/Side-Both-5b9c51?style=flat" alt="Client and server" />
   <img src="https://img.shields.io/badge/License-MIT-5b9c51?style=flat" alt="MIT License" />
 </p>
 
-<p><strong>HollowRealm Fixes</strong> patches the crashes, broken integrations and input problems that HollowRealm's mod set produces on Minecraft 1.20.1 with Forge. It leaves recipes, loot, quests and balance alone. Every patch checks the mod it targets and skips itself when that mod is missing or is not the build it was written against, so an updated mod costs one log line instead of a failed start.</p>
+<p><strong>HollowRealm Fixes repairs the crashes, broken mod integrations and keyboard input problems that show up when HollowRealm's mods run together.</strong> It is built for that pack, and any 1.20.1 Forge setup running the same mods gets the same fixes. Recipes, loot, quests and balance stay exactly as they are.</p>
 
 <h2>What it fixes</h2>
 <hr />
+<p>These problems do not come from one broken mod. They come from specific mods meeting each other inside one pack: a loot table filled by a dispenser instead of a player, a reload clearing a list that combat is still reading, two mods patching the same rendering code. Each entry below is a patch for one of those meetings, and it does nothing unless both sides are present.</p>
 <ul>
-  <li><strong>Input method focus</strong> &mdash; An IME attached to the game window eats movement keys outside chat. The mod attaches it only for focused text fields, switches to English on <code>/</code>, and Right Shift overrides.</li>
-  <li><strong>Chinese input in fullscreen</strong> &mdash; Exclusive fullscreen hides the system candidate window, so you cannot pick a character. With <code>enableIngameIME</code> on, the mod draws the composition and candidates beside the caret.</li>
-  <li><strong>Loot tables filled without a player</strong> &mdash; Celestweaks reads <code>THIS_ENTITY</code> as a required loot parameter, so a dispenser filling a table throws <code>NoSuchElementException</code>. The guard makes that lookup optional.</li>
-  <li><strong>Apotheosis socketing in JEI</strong> &mdash; Socketing recipes have no JEI category extension, so their example gear and gems are missing. The mod registers the extension and links base, gem and output.</li>
-  <li><strong>Chat line spacing</strong> &mdash; At the lowest spacing values the line height rounds to zero and the next chat render divides by zero. The guard replaces those values with <code>0.0</code>.</li>
-  <li><strong>Goety focus cooldowns</strong> &mdash; With no cooldown active, every hotbar and GUI slot still rebuilds a string from the item's NBT each frame. The guard returns before that work.</li>
-  <li><strong>FancyMenu world rendering</strong> &mdash; FancyMenu tracks every <code>PoseStack</code> push, pop, translate and scale for its UI layouts, including during 3D world rendering. The guard turns that tracking off while the world renders.</li>
-  <li><strong>L2 Hostility and KubeJS reloads</strong> &mdash; A KubeJS reload clears L2 Hostility's attack listeners while combat code iterates them. The mod runs that clear under the same lock.</li>
-  <li><strong>Lodestone tooltips</strong> &mdash; A background tooltip build and the render thread can walk the same attribute map at once. The callback is <code>synchronized</code> so they take turns.</li>
-  <li><strong>Illage and Spillage projectiles</strong> &mdash; Its bone and axe projectiles are not living entities, so every spawn logs an attribute validation warning. The mod cancels that check for those two ids.</li>
-  <li><strong>Collections of Optimizations with Structurify</strong> &mdash; CoO patches Structurify's structure-overlap check, and its own toggle does not cover audited Structurify builds. A guarded coremod disables only that mixin.</li>
+  <li><strong>Input method focus</strong> &mdash; A Windows input method attached to the game window used to swallow your movement keys outside chat. It now attaches only while a text field has focus, switches to English when you type <code>/</code>, and Right Shift forces it on when you need it.</li>
+  <li><strong>Chinese input in fullscreen</strong> &mdash; Exclusive fullscreen hides the system candidate window, so you cannot pick a character. With the in-game overlay on, the mod draws the text you are composing and a numbered candidate list beside the caret.</li>
+  <li><strong>Loot without a player</strong> &mdash; Celestweaks expected a player when it filled a loot table, so a dispenser doing the same thing crashed the server. That lookup is optional now and the table fills normally.</li>
+  <li><strong>Apotheosis socketing in JEI</strong> &mdash; Socketing recipes had no JEI page, so you could not look up which gem goes with which gear. They now appear in JEI with the base item, the gem and the result linked.</li>
+  <li><strong>Chat line spacing</strong> &mdash; At the smallest spacing values the chat line height rounded down to zero and the next chat frame divided by zero, crashing the game. Those values are now caught before the division.</li>
+  <li><strong>Goety focus cooldowns</strong> &mdash; With nothing on cooldown, Goety still rebuilt a string from item data for every hotbar and inventory slot, every frame. The check now stops before that work.</li>
+  <li><strong>FancyMenu world rendering</strong> &mdash; FancyMenu tracked every matrix push and pop for its UI layouts, including while the 3D world was drawing. That tracking now switches off during world rendering and stays on for menus, HUD and screens.</li>
+  <li><strong>L2 Hostility and KubeJS reloads</strong> &mdash; A KubeJS reload could clear L2 Hostility's attack listeners while combat was reading them, crashing the game. The clear now runs under the same lock as combat.</li>
+  <li><strong>Lodestone tooltips</strong> &mdash; A background tooltip build and the render thread could read the same attribute map at the same time. They now take turns.</li>
+  <li><strong>Illage and Spillage projectiles</strong> &mdash; Its bone and axe projectiles are not living entities, so every throw wrote an attribute warning to the log. Those warnings are gone.</li>
+  <li><strong>Collections of Optimizations with Structurify</strong> &mdash; Collections of Optimizations patches Structurify's structure-overlap check, and its own toggle does not cover the Structurify builds in use. This mod disables only that one patch when the pair is installed.</li>
 </ul>
+
+<h2>Compatibility and safety</h2>
+<hr />
+<p>Every mod this project patches is optional. Before a patch applies, it checks that its target mod is installed and is the build the patch was written for. If the target is missing, or a mod update changed it, the patch skips itself and writes one line to the log. The game starts either way: a skipped patch costs you that one fix, never a crash.</p>
+<p>You can install it on the client, on the server, or on both. The input method and JEI fixes run on the client and skip themselves on a dedicated server, so a server install stays quiet about them. The loot, listener and attribute fixes also run on the server if you install it there.</p>
+<p>If the separate IMBlocker mod is installed, this mod detects it and stands down instead of hooking the same methods twice. Nothing here edits recipes, loot tables, quests or balance, so it cannot change how the pack plays.</p>
 
 <h2>Installation</h2>
 <hr />
-<p>Minecraft 1.20.1, Forge 47.x, Java 17. Put the JAR in <code>mods/</code> on the client, and on the server too if you want the loot, listener and attribute guards applied there; client-only patches skip on a dedicated server. Every patched mod is optional. Keep one JAR with mod ID <code>hollowrealm_performance_compat</code> and remove older <code>hr-fixes-*.jar</code> files. Input method settings are read from <code>config/hollowrealm-ime.json</code>, or edited in the Cloth Config screen when Cloth Config is installed.</p>
+<p>Minecraft 1.20.1, Forge 47.x, Java 17. Put the jar in <code>mods/</code> on the client, and in <code>mods/</code> on the server as well if you want the server-side fixes there.</p>
+<p>Keep one copy. Older HR Fixes jars use the same mod, so delete them before adding this one, or Forge will refuse to load both.</p>
+<p>Input method settings are read from <code>config/hollowrealm-ime.json</code>, which is written with defaults on first launch. With Cloth Config installed you can edit the same settings from the mod list instead of the file.</p>
 
-<h2>Feedback</h2>
+<h2>Links</h2>
 <hr />
-<p>Version-by-version changes are in the <a href="https://github.com/WinKing114/HollowRealm-Fixes/blob/main/CHANGELOG.md" rel="nofollow">changelog</a>. If a patch skips itself or you hit a bug, open an issue on <a href="https://github.com/WinKing114/HollowRealm-Fixes/issues" rel="nofollow">GitHub Issues</a> with your <code>latest.log</code>, Forge version and the versions of the mods involved.</p>
+<p>Version-by-version changes are on the <a href="https://github.com/WinKing114/HollowRealm-Fixes/releases" rel="nofollow">releases page</a>, and the source is on <a href="https://github.com/WinKing114/HollowRealm-Fixes" rel="nofollow">GitHub</a>. If a patch skips itself or something still breaks, open an issue on <a href="https://github.com/WinKing114/HollowRealm-Fixes/issues" rel="nofollow">GitHub Issues</a> with your <code>latest.log</code>, your Forge version and the versions of the mods involved.</p>
 
 <h2>License</h2>
 <hr />
-<p>Licensed under the <strong>MIT License</strong> (see <a href="https://github.com/WinKing114/HollowRealm-Fixes/blob/main/LICENSE" rel="nofollow">LICENSE</a> in the repository and in the JAR). Independent third-party compatibility project, not affiliated with the authors of the patched mods.</p>
+<p>Licensed under the <strong>MIT License</strong>, both in the repository and inside the jar. This is an independent third-party compatibility project and is not affiliated with the authors of the patched mods.</p>
