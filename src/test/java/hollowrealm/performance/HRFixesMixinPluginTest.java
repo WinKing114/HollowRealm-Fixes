@@ -38,12 +38,13 @@ class HRFixesMixinPluginTest {
             Map.entry("jei", "15.57.0.207"),
             Map.entry("l2hostility", "2.5.19"),
             Map.entry("l2damagetracker", "0.4.4"),
-            Map.entry("collections_of_optimizations", "5.5"),
+            Map.entry("collections_of_optimizations", "6.0.14"),
             Map.entry("structurify", "2.0.43"),
-            Map.entry("goety", "2.5.60.6"),
+            Map.entry("goety", "2.5.61.1"),
             Map.entry("fancymenu", "3.11.0"),
             Map.entry("celestweaks", "1.0.0"),
-            Map.entry("illageandspillage", "1.0.0"));
+            Map.entry("illageandspillage", "1.0.0"),
+            Map.entry("esotera", "0.1.0"));
 
     @BeforeAll
     static void loadRealTargetBytes() throws IOException {
@@ -62,7 +63,7 @@ class HRFixesMixinPluginTest {
         loadFromNestedJar(modsDir.resolve("[莱特兰-扩充] l2complements-2.6.1.jar"),
                 "META-INF/jarjar/l2damagetracker-0.4.4.jar",
                 "dev/xkmc/l2damagetracker/contents/attack/AttackEventHandler.class");
-        Path goetyJar = modsDir.resolve("[诡厄巫法] goety-2.5.60.6.jar");
+        Path goetyJar = modsDir.resolve("[诡厄巫法] goety-2.5.61.1.jar");
         loadFromJar(goetyJar, "com/Polarice3/Goety/common/capabilities/soulenergy/FocusCooldown.class");
         loadFromJar(goetyJar, "com/Polarice3/Goety/utils/SEHelper.class");
         loadFromJar(goetyJar, "com/Polarice3/Goety/utils/MiscCapHelper.class");
@@ -77,6 +78,7 @@ class HRFixesMixinPluginTest {
         loadFromJar(clientSrg, "net/minecraft/world/level/storage/loot/LootParams.class");
         loadFromJar(clientSrg, "net/minecraft/world/entity/ai/attributes/DefaultAttributes.class");
         loadFromJar(clientSrg, "net/minecraft/client/Minecraft.class");
+        loadFromJar(clientSrg, "com/mojang/blaze3d/platform/Window.class");
         loadFromJar(clientSrg, "net/minecraft/client/gui/components/EditBox.class");
         loadFromJar(clientSrg, "net/minecraft/client/gui/components/AbstractWidget.class");
         loadFromJar(clientSrg, "net/minecraft/client/gui/screens/ChatScreen.class");
@@ -146,6 +148,8 @@ class HRFixesMixinPluginTest {
                 "hollowrealm.performance.mixin.FancyMenuPoseStackMixin"));
         assertTrue(plugin.shouldApplyMixin("net.minecraft.world.level.storage.loot.LootTable",
                 "hollowrealm.performance.mixin.CelestweaksLootTableGuardMixin"));
+        assertTrue(plugin.shouldApplyMixin("net.minecraft.client.Minecraft",
+                "hollowrealm.performance.mixin.EsoteraScreenScaleMixin"));
     }
 
     @Test
@@ -294,26 +298,30 @@ class HRFixesMixinPluginTest {
         assertFalse(hasBadSrg);
         assertTrue(hasOptional);
 
-        // Verify 2.3.0 IME + IllageAndSpillage mixins enable against real clientSrg classes
+        // Verify IllageAndSpillage mixin enables against real clientSrg classes
         HRFixesMixinPlugin.setInstalledVersionsForTests(AUDITED_VERSIONS);
         HRFixesMixinPlugin.setResourceLookupForTests(REAL_CLASSES::get);
         HRFixesMixinPlugin plugin230 = new HRFixesMixinPlugin();
         assertTrue(plugin230.shouldApplyMixin("net.minecraft.world.entity.ai.attributes.DefaultAttributes",
                 "hollowrealm.performance.mixin.IllageAndSpillageAttributesGuardMixin"));
-        assertTrue(plugin230.shouldApplyMixin("net.minecraft.client.Minecraft",
-                "hollowrealm.performance.mixin.ImeMinecraftMixin"));
-        assertTrue(plugin230.shouldApplyMixin("net.minecraft.client.gui.components.EditBox",
-                "hollowrealm.performance.mixin.ImeEditBoxMixin"));
-        assertTrue(plugin230.shouldApplyMixin("net.minecraft.client.gui.components.AbstractWidget",
-                "hollowrealm.performance.mixin.ImeAbstractWidgetMixin"));
-        assertTrue(plugin230.shouldApplyMixin("net.minecraft.client.gui.screens.ChatScreen",
-                "hollowrealm.performance.mixin.ImeChatScreenMixin"));
 
-        // Verify CoO 6.0.8 Structurify overlap gate
+        // Verify CoO 6.0.8 / 6.0.12 / 6.0.14 Structurify overlap gate
+        for (String cooVersion : new String[]{"6.0.8", "6.0.12", "6.0.14"}) {
+            HRFixesMixinPlugin.resetVersionCacheForTests();
+            HRFixesMixinPlugin.setInstalledVersionsForTests(Map.of(
+                    "collections_of_optimizations", cooVersion,
+                    "structurify", "2.0.43"));
+            assertTrue(HRFixesMixinPlugin.shouldDisableStructurifyOverlap(), "Expected overlap gate enabled for CoO " + cooVersion);
+        }
+
+        // Verify EsoteraScreenScaleMixin skips gracefully when esotera is absent
         HRFixesMixinPlugin.resetVersionCacheForTests();
-        HRFixesMixinPlugin.setInstalledVersionsForTests(Map.of(
-                "collections_of_optimizations", "6.0.8",
-                "structurify", "2.0.43"));
-        assertTrue(HRFixesMixinPlugin.shouldDisableStructurifyOverlap());
+        HRFixesMixinPlugin.setInstalledVersionsForTests(Map.of("goety", "2.5.61.1"));
+        HRFixesMixinPlugin.setResourceLookupForTests(REAL_CLASSES::get);
+        HRFixesMixinPlugin.Decision noEsotera = HRFixesMixinPlugin.evaluateDecision(
+                "net.minecraft.client.Minecraft",
+                "hollowrealm.performance.mixin.EsoteraScreenScaleMixin");
+        assertFalse(noEsotera.enabled());
+        assertFalse(noEsotera.relevant());
     }
 }

@@ -2,6 +2,16 @@
 
 All notable changes to HollowRealm Fixes (formerly HR Fixes). These are player-facing notes; class names, tests, artifact hashes and verification scope are in [docs/CHANGELOG-TECHNICAL.md](docs/CHANGELOG-TECHNICAL.md).
 
+## [2.6.0] - 2026-12-06
+
+This update restores Covenant of the Seven event handlers when RevelationFix strips their registration and keeps Esotera's screens within the available GUI space.
+
+- **Covenant of the Seven** — Restores gameplay event handlers through Forge when the affected mods are present. The concept-holder screen still needs a separate fix in the affected setup.
+- **Esotera** — Reduces the GUI scale for affected screens when space is tight. The previous scale is restored when the screen closes.
+- **KeyBind Bundles** — Copies a pack-provided default only when the player's preset file is missing.
+- **Windows IME** — Removes the built-in input method integration from 2.4.0.
+- **Verification** — Minecraft 1.20.1 / Forge 47.4.29. The HollowRealm client started, entered a world, saved and exited. Dedicated server and multiplayer are pending.
+
 ## [2.4.0] - 2026-11-28
 
 Input methods are now configurable, Chinese input works in exclusive fullscreen, and the structure-overlap fix covers a newer Collections of Optimizations.

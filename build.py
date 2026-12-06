@@ -1,4 +1,4 @@
-"""Reproducible Java 17 build, JUnit 5 verification, and packaging for HollowRealm Fixes 2.1.0."""
+"""Reproducible Java 17 build, JUnit 5 verification, and packaging for HollowRealm Fixes 2.6.0."""
 from __future__ import annotations
 
 import hashlib
@@ -11,7 +11,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-VERSION = "2.4.0"
+VERSION = "2.6.0"
 ARTIFACT_NAME = f"HollowRealm-Fixes-{VERSION}.jar"
 FIXED_ZIP_TIME = (2026, 11, 26, 12, 0, 0)
 
@@ -79,11 +79,13 @@ def resolve_compile_classpath() -> tuple[list[Path], Path]:
         MC_LIBS / "com/google/guava/guava/31.1-jre/guava-31.1-jre.jar",
         MC_LIBS / "it/unimi/dsi/fastutil/8.5.9/fastutil-8.5.9.jar",
         MC_LIBS / "org/apache/commons/commons-lang3/3.12.0/commons-lang3-3.12.0.jar",
+        MC_LIBS / "com/electronwill/night-config/core/3.6.4/core-3.6.4.jar",
+        MC_LIBS / "com/electronwill/night-config/toml/3.6.4/toml-3.6.4.jar",
         MC_LIBS / "net/minecraftforge/mergetool/1.1.5/mergetool-1.1.5-api.jar",
         INSTANCE_MODS / "[神化] Apotheosis-1.20.1-7.4.8.jar",
         INSTANCE_MODS / "Placebo-1.20.1-8.6.3.jar",
         INSTANCE_MODS / "[JEI物品管理器] jei-1.20.1-forge-15.57.0.207.jar",
-        INSTANCE_MODS / "[诡厄巫法] goety-2.5.60.6.jar",
+        INSTANCE_MODS / "[诡厄巫法] goety-2.5.61.1.jar",
         INSTANCE_MODS / "fancymenu_forge_3.11.0_MC_1.20.1.jar",
         INSTANCE_MODS / "cloth-config-11.1.136-forge.jar",
         MC_LIBS / "net/java/dev/jna/jna/5.12.1/jna-5.12.1.jar",

@@ -1,11 +1,12 @@
 package hollowrealm.performance;
 
-import hollowrealm.performance.ime.ImeClientTracker;
-import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.minecraftforge.fml.loading.FMLPaths;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -13,9 +14,21 @@ import org.apache.logging.log4j.Logger;
 public final class PerformanceCompat {
     private static final Logger LOG = LogManager.getLogger("HR Fixes");
 
-    public PerformanceCompat() {
-        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ImeClientTracker.initClient(modBus));
+    public PerformanceCompat(FMLJavaModLoadingContext context) {
+        context.registerConfig(ModConfig.Type.COMMON, HRFixesConfig.COMMON_SPEC, "hollowrealm-fixes-common.toml");
+        context.registerConfig(ModConfig.Type.CLIENT, HRFixesConfig.CLIENT_SPEC, "hollowrealm-fixes-client.toml");
+
+        if (FMLEnvironment.dist.isClient()) {
+            KeyBindBundlesDefaultGuard.ensureDefaultIfMissing(FMLPaths.GAMEDIR.get());
+        }
+
+        IEventBus modBus = context.getModEventBus();
+        modBus.addListener(PerformanceCompat::onCommonSetup);
+
         LOG.info("HollowRealm Fixes (HR Fixes) loaded; APPLY/SKIP reports preparation gates, MERGED reports mixin application");
+    }
+
+    private static void onCommonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(CovenantEventRestore::registerIfEnabled);
     }
 }

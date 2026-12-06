@@ -3,7 +3,7 @@
   "modId": "hollowrealm_performance_compat",
   "displayName": "HollowRealm Fixes",
   "formerName": "HR Fixes",
-  "version": "2.4.0",
+  "version": "2.6.0",
   "note": "Machine-readable fix ledger; each live patch is independently gated by HRFixesMixinPlugin.",
   "source": "compiled from src/main/java (Java 17)",
   "livePatches": [
@@ -20,7 +20,7 @@
       "mixin": "GoetyFocusCooldownMixin",
       "target": "com.Polarice3.Goety.common.capabilities.soulenergy.FocusCooldown",
       "side": "common",
-      "gate": "GOETY 2.5.60.5 + FocusCooldown.class SHA-256 + field/method descriptor check",
+      "gate": "GOETY 2.5.60.5 / 2.5.60.6 / 2.5.61.1 + FocusCooldown.class SHA-256 + field/method descriptor check",
       "fixes": "short-circuit empty FocusCooldown maps and empty stacks before FocusCooldown.keyOf(ItemStack) serializes NBT to String"
     },
     {
@@ -28,7 +28,7 @@
       "mixin": "GoetySEHelperMixin",
       "target": "com.Polarice3.Goety.utils.SEHelper",
       "side": "common",
-      "gate": "GOETY 2.5.60.5 + SEHelper.class SHA-256 + capability/cooldown descriptor check",
+      "gate": "GOETY 2.5.60.5 / 2.5.60.6 / 2.5.61.1 + SEHelper.class SHA-256 + capability/cooldown descriptor check",
       "fixes": "replace eager new SEImp() allocation in SEHelper.getCapability with lazy orElseGet(SEImp::new) and collapse duplicate cooldown lookups"
     },
     {
@@ -36,7 +36,7 @@
       "mixin": "GoetyMiscCapHelperMixin",
       "target": "com.Polarice3.Goety.utils.MiscCapHelper",
       "side": "common",
-      "gate": "GOETY 2.5.60.5 + MiscCapHelper.class SHA-256 + getCapability descriptor check",
+      "gate": "GOETY 2.5.60.5 / 2.5.60.6 / 2.5.61.1 + MiscCapHelper.class SHA-256 + getCapability descriptor check",
       "fixes": "ensure MiscCapHelper.getCapability resolves capability with null-safe lazy MiscImp::new fallback"
     },
     {
@@ -44,7 +44,7 @@
       "mixin": "GoetyLichdomHelperMixin",
       "target": "com.Polarice3.Goety.utils.LichdomHelper",
       "side": "common",
-      "gate": "GOETY 2.5.60.5 + LichdomHelper.class SHA-256 + getCapability descriptor check",
+      "gate": "GOETY 2.5.60.5 / 2.5.60.6 / 2.5.61.1 + LichdomHelper.class SHA-256 + getCapability descriptor check",
       "fixes": "replace eager new LichImp() allocation in LichdomHelper.getCapability with lazy orElseGet(LichImp::new)"
     },
     {
@@ -112,36 +112,12 @@
       "fixes": "suppress repeated startup attribute validation warnings for non-living projectile entities illageandspillage:bone and illageandspillage:axe"
     },
     {
-      "id": "ime_minecraft_guard",
-      "mixin": "ImeMinecraftMixin",
+      "id": "esotera_skill_screen_scale_clamp",
+      "mixin": "EsoteraScreenScaleMixin",
       "target": "net.minecraft.client.Minecraft",
       "side": "client",
-      "gate": "Minecraft setScreen/setWindowActive/tick SRG signatures",
-      "fixes": "sync Windows IMM32 IME context on screen changes, window focus transitions, and client ticks"
-    },
-    {
-      "id": "ime_editbox_guard",
-      "mixin": "ImeEditBoxMixin",
-      "target": "net.minecraft.client.gui.components.EditBox",
-      "side": "client",
-      "gate": "EditBox setFocused/setVisible/setEditable/canConsumeInput SRG signatures",
-      "fixes": "enable/disable Windows IME immediately when vanilla/JEI EditBox focus or editability changes"
-    },
-    {
-      "id": "ime_abstract_widget_guard",
-      "mixin": "ImeAbstractWidgetMixin",
-      "target": "net.minecraft.client.gui.components.AbstractWidget",
-      "side": "client",
-      "gate": "AbstractWidget setFocused/isFocused SRG signatures",
-      "fixes": "track MultiLineEditBox focus changes for Windows IMM32 IME state"
-    },
-    {
-      "id": "ime_chat_screen_guard",
-      "mixin": "ImeChatScreenMixin",
-      "target": "net.minecraft.client.gui.screens.ChatScreen",
-      "side": "client",
-      "gate": "ChatScreen keyPressed/charTyped/mouseClicked SRG signatures",
-      "fixes": "detect command prefix regex (^/) in ChatScreen to switch IME to temporary English mode"
+      "gate": "esotera loaded + Minecraft setScreen/resizeDisplay/runTick SRG + Window guiScale SRG check",
+      "fixes": "clamp GUI scale solely while Esotera SkillScreen is open without mutating global options.guiScale and restore vanilla scale cleanly on close or resize"
     }
   ],
   "systemPatches": [
@@ -153,7 +129,17 @@
     {
       "id": "coo_structurify_overlap",
       "component": "coremods/structurify_overlap_gate.js",
-      "fixes": "disable CoO 5.5 Structurify overlap mixin for Structurify 2.0.42/2.0.43"
+      "fixes": "disable CoO (4.6–6.5 incl. 6.0.12/6.0.14) Structurify overlap mixin for Structurify 2.0.42/2.0.43"
+    },
+    {
+      "id": "covenant_event_restore",
+      "component": "hollowrealm.performance.CovenantEventRestore",
+      "fixes": "pure-Java MethodHandle/LambdaMetafactory restoration of all 76 Covenant of the Seven Forge-bus listeners stripped by Goety Revelation, replacing kubejs/startup_scripts/covenant_timing_restore.js"
+    },
+    {
+      "id": "keybind_bundles_default_guard",
+      "component": "hollowrealm.performance.KeyBindBundlesDefaultGuard",
+      "fixes": "copy config/hollowrealm/defaults/keybind_bundles.json to keybind_bundles.json only when missing on client construction, never overwriting existing player profiles"
     }
   ],
   "scope": "code-level compatibility, crash, and hot-path allocation fixes; data-layer compatibility lives in HollowRealm Tweaks"

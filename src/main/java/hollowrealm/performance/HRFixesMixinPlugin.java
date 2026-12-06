@@ -37,11 +37,11 @@ public final class HRFixesMixinPlugin implements IMixinConfigPlugin {
     private static final List<String> ATTRIBUTESLIB = List.of("1.3.7");
     private static final List<String> APOTHEOSIS = List.of("7.4.8");
     private static final List<String> JEI = List.of("15.56.0.205", "15.57.0.207");
-    private static final List<String> COO_OVERLAP = List.of("4.6", "5.5", "6.0.6", "6.0.8", "6.5");
+    private static final List<String> COO_OVERLAP = List.of("4.6", "5.5", "6.0.6", "6.0.8", "6.0.12", "6.0.14", "6.5");
     private static final List<String> STRUCTURIFY = List.of("2.0.42", "2.0.43");
     private static final List<String> L2HOSTILITY = List.of("2.5.19");
     private static final List<String> L2DAMAGETRACKER = List.of("0.4.4");
-    private static final List<String> GOETY = List.of("2.5.60.5", "2.5.60.6");
+    private static final List<String> GOETY = List.of("2.5.60.5", "2.5.60.6", "2.5.61.1");
     private static final List<String> FANCYMENU = List.of("3.9.14", "3.11.0");
     private static final List<String> CELESTWEAKS = List.of("1.0.0");
 
@@ -105,8 +105,7 @@ public final class HRFixesMixinPlugin implements IMixinConfigPlugin {
     private static final String COO_FANCYMENU_POSESTACK_CLASS = "com/misanthropy/collections_of_optimizations/mixin/fancymenu/MixinGuiGraphicsPoseStack.class";
     private static final String DEFAULT_ATTRIBUTES = "net.minecraft.world.entity.ai.attributes.DefaultAttributes";
     private static final String MINECRAFT_CLIENT = "net.minecraft.client.Minecraft";
-    private static final String EDIT_BOX = "net.minecraft.client.gui.components.EditBox";
-    private static final String ABSTRACT_WIDGET = "net.minecraft.client.gui.components.AbstractWidget";
+    private static final String BLAZE_WINDOW = "com.mojang.blaze3d.platform.Window";
 
     private static final ResourceLookup DEFAULT_LOOKUP = path -> {
         try (InputStream stream = MixinService.getService().getResourceAsStream(path)) {
@@ -254,10 +253,7 @@ public final class HRFixesMixinPlugin implements IMixinConfigPlugin {
             case "FancyMenuPoseStackMixin" -> fancyMenuPoseStack(targetClassName);
             case "CelestweaksLootTableGuardMixin" -> celestweaksLootTableGuard(targetClassName);
             case "IllageAndSpillageAttributesGuardMixin" -> illageAndSpillageAttributesGuard(targetClassName);
-            case "ImeMinecraftMixin" -> imeMinecraft(targetClassName);
-            case "ImeEditBoxMixin" -> imeEditBox(targetClassName);
-            case "ImeAbstractWidgetMixin" -> imeAbstractWidget(targetClassName);
-            case "ImeChatScreenMixin" -> imeChatScreen(targetClassName);
+            case "EsoteraScreenScaleMixin" -> esoteraScreenScale(targetClassName);
             default -> new Decision(false, "no audited gate for this mixin", true);
         };
     }
@@ -482,64 +478,24 @@ public final class HRFixesMixinPlugin implements IMixinConfigPlugin {
         return apply("suppress illageandspillage:bone/axe non-living projectile attribute warning");
     }
 
-    private static Decision imeMinecraft(String targetClassName) {
-        if (versions().containsKey("imblocker")) {
-            return new Decision(false, "external imblocker mod is installed", false);
-        }
+    private static Decision esoteraScreenScale(String targetClassName) {
         if (!MINECRAFT_CLIENT.equals(targetClassName)) {
             return new Decision(false, "unexpected target class", true);
         }
+        if (!versions().containsKey("esotera")) {
+            return new Decision(false, "esotera is not installed", false);
+        }
         if (!hasMethod(MINECRAFT_CLIENT, "m_91152_", "(Lnet/minecraft/client/gui/screens/Screen;)V")
-                || !hasMethod(MINECRAFT_CLIENT, "m_7440_", "(Z)V")
-                || !hasMethod(MINECRAFT_CLIENT, "m_91398_", "()V")) {
-            return new Decision(false, "Minecraft IME hook SRG methods changed", true);
+                || !hasMethod(MINECRAFT_CLIENT, "m_5741_", "()V")
+                || !hasMethod(MINECRAFT_CLIENT, "m_91383_", "(Z)V")) {
+            return new Decision(false, "Minecraft setScreen/resizeDisplay/runTick SRG signatures changed", true);
         }
-        return apply("audited Windows IMM32 screen/tick/window-focus guard");
-    }
-
-    private static Decision imeEditBox(String targetClassName) {
-        if (versions().containsKey("imblocker")) {
-            return new Decision(false, "external imblocker mod is installed", false);
+        if (!hasMethod(BLAZE_WINDOW, "m_85378_", "(D)V")
+                || !hasMethod(BLAZE_WINDOW, "m_85385_", "(IZ)I")
+                || !hasMethod(BLAZE_WINDOW, "m_85449_", "()D")) {
+            return new Decision(false, "Window guiScale SRG signatures changed", true);
         }
-        if (!EDIT_BOX.equals(targetClassName)) {
-            return new Decision(false, "unexpected target class", true);
-        }
-        if (!hasMethod(EDIT_BOX, "m_93692_", "(Z)V")
-                || !hasMethod(EDIT_BOX, "m_94194_", "(Z)V")
-                || !hasMethod(EDIT_BOX, "m_94186_", "(Z)V")
-                || !hasMethod(EDIT_BOX, "m_94213_", "()Z")) {
-            return new Decision(false, "EditBox IME hook SRG methods changed", true);
-        }
-        return apply("audited Windows IMM32 EditBox focus guard");
-    }
-
-    private static Decision imeAbstractWidget(String targetClassName) {
-        if (versions().containsKey("imblocker")) {
-            return new Decision(false, "external imblocker mod is installed", false);
-        }
-        if (!ABSTRACT_WIDGET.equals(targetClassName)) {
-            return new Decision(false, "unexpected target class", true);
-        }
-        if (!hasMethod(ABSTRACT_WIDGET, "m_93692_", "(Z)V")
-                || !hasMethod(ABSTRACT_WIDGET, "m_93696_", "()Z")) {
-            return new Decision(false, "AbstractWidget IME hook SRG methods changed", true);
-        }
-        return apply("audited Windows IMM32 MultiLineEditBox focus guard");
-    }
-
-    private static Decision imeChatScreen(String targetClassName) {
-        if (versions().containsKey("imblocker")) {
-            return new Decision(false, "external imblocker mod is installed", false);
-        }
-        String chatScreen = "net.minecraft.client.gui.screens.ChatScreen";
-        if (!chatScreen.equals(targetClassName)) {
-            return new Decision(false, "unexpected target class", true);
-        }
-        if (!hasMethod(chatScreen, "m_7933_", "(III)Z")
-                || !hasMethod(chatScreen, "m_6375_", "(DDI)Z")) {
-            return new Decision(false, "ChatScreen IME hook SRG methods changed", true);
-        }
-        return apply("audited Windows IMM32 ChatScreen command-prefix guard");
+        return apply("audited Minecraft/Window SRG hooks for Esotera SkillScreen independent scale clamp");
     }
 
     private static boolean l2ClearCachesShape() {
