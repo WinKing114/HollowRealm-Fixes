@@ -1,37 +1,21 @@
 # HollowRealm Fixes
 
-<img alt="Minecraft 1.20.1" src="https://img.shields.io/badge/Minecraft-1.20.1-5b9c51?style=flat"> <img alt="Forge 47.x" src="https://img.shields.io/badge/Forge-47.x-5b9c51?style=flat"> <a href="https://github.com/WinKing114/HollowRealm-Fixes"><img alt="GitHub source" src="https://img.shields.io/badge/GitHub-Source-5b9c51?style=flat"></a> <a href="https://www.curseforge.com/minecraft/mc-mods/hollowrealm-fixes"><img alt="CurseForge project" src="https://img.shields.io/badge/CurseForge-Project-5b9c51?style=flat"></a>
+<img src="https://raw.githubusercontent.com/intergrav/devins-badges/0a3449fd26bf1375d2c5c26f096c8f30aa358766/assets/cozy/supported/forge_64h.png" alt="Forge" height="44"> <a href="https://www.curseforge.com/minecraft/mc-mods/hollowrealm-fixes/files"><img src="https://raw.githubusercontent.com/intergrav/devins-badges/0a3449fd26bf1375d2c5c26f096c8f30aa358766/assets/cozy/available/curseforge_64h.png" alt="Files on CurseForge" height="44"></a>
 
-HollowRealm Fixes repairs the crashes and broken mod integrations that only appear once HollowRealm's mods run together on Minecraft 1.20.1 with Forge. It leaves recipes, loot, quests and balance alone.
+A dispenser can trigger a loot table without a player. With the affected Celestweaks build, that can crash the server. HollowRealm Fixes repairs that interaction alongside a small set of Forge mod conflicts.
 
-## What it fixes
+## Selected fixes
 
-- **Loot without a player**: Celestweaks expected a player when it filled a loot table, so a dispenser doing the same thing crashed the server. That lookup is now optional and the table fills normally.
-- **Apotheosis socketing in JEI**: Socketing recipes had no JEI page, so you could not look up which gem goes with which gear. They now appear in JEI with the base item, the gem and the result linked.
-- **Chat line spacing**: At the smallest spacing values the chat line height rounded down to zero and the next chat frame divided by zero, crashing the game. Those values are now caught before the division.
-- **Goety focus cooldowns**: With nothing on cooldown, Goety still rebuilt a string from item data for every hotbar and inventory slot, every frame. The check now stops before that work.
-- **FancyMenu world rendering**: FancyMenu tracked every matrix push and pop for its UI layouts, including while the 3D world was drawing. That tracking now switches off during world rendering and stays on for menus, HUD and screens.
-- **L2 Hostility and KubeJS**: A KubeJS reload could clear L2 Hostility's attack listeners while combat was reading them, crashing the game. The clear now runs under the same lock as combat.
-- **Lodestone tooltips**: A background tooltip build and the render thread could read the same attribute map at the same time. They now take turns.
-- **Illage and Spillage projectiles**: Its bone and axe projectiles are not living entities, so every throw wrote an attribute warning to the log. Those warnings are gone.
-- **Collections of Optimizations with Structurify**: CoO patches Structurify's structure-overlap check, and its own toggle does not cover the Structurify builds in use. The mod now disables only that one patch when the pair is installed.
-
-## Compatibility and safety
-
-Every mod this project patches is optional. Before a patch applies, it checks that its target mod is installed and is the build the patch was written for. If the target is missing, or a mod update changed it, the patch skips itself and writes one line to the log. The game starts either way: a skipped patch costs you that one fix, never a crash.
-
-You can install it on the client, on the server, or on both. The Esotera and JEI fixes run on the client and skip themselves on a dedicated server; the loot, listener and attribute fixes also run on the server if you install it there.
-
+- Look up an Apotheosis gem in JEI to see the base item and the result of socketing it.
+- Open an Esotera screen in a small window. Its GUI scale adjusts to fit and resets when you close it.
+- Reload KubeJS scripts while L2 Hostility is installed. The fix prevents a crash when combat and the reload access attack listeners at the same time.
 
 ## Installation
 
-Minecraft 1.20.1, Forge 47.x, Java 17.
+Use Minecraft 1.20.1, Forge 47.x and Java 17. Install on the client for interface fixes and on the server for server-side fixes. The target mods are optional.
 
-Put the jar in `mods/`. Keep one copy: delete any older HR Fixes jar first, since Forge will not load two copies of the same mod.
+<a href="https://github.com/WinKing114/HollowRealm-Fixes">Source</a> · <a href="https://github.com/WinKing114/HollowRealm-Fixes/issues">Report an issue</a> · [Changelog](CHANGELOG.md) · [Technical changelog](docs/CHANGELOG-TECHNICAL.md)
 
+<a href="https://www.paypal.com/donate/?business=dubole114%40gmail.com"><img src="https://raw.githubusercontent.com/intergrav/devins-badges/0a3449fd26bf1375d2c5c26f096c8f30aa358766/assets/cozy/donate/paypal-singular_64h.png" alt="Support the project on PayPal" height="44"></a>
 
-## Links
-
-[CurseForge](https://www.curseforge.com/minecraft/mc-mods/hollowrealm-fixes) | [Changelog](CHANGELOG.md) | [Technical changelog](docs/CHANGELOG-TECHNICAL.md) | [Issues](https://github.com/WinKing114/HollowRealm-Fixes/issues)
-
-<a href="https://www.paypal.com/cgi-bin/webscr?cmd=_donations&amp;business=dubole114@gmail.com"><img alt="Donate via PayPal" src="https://img.shields.io/badge/PayPal-Donate-5b9c51?style=flat"></a>
+MIT License.
