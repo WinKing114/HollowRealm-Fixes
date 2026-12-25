@@ -18,14 +18,16 @@ public final class PerformanceCompat {
         context.registerConfig(ModConfig.Type.COMMON, HRFixesConfig.COMMON_SPEC, "hollowrealm-fixes-common.toml");
         context.registerConfig(ModConfig.Type.CLIENT, HRFixesConfig.CLIENT_SPEC, "hollowrealm-fixes-client.toml");
 
-        if (FMLEnvironment.dist.isClient()) {
-            KeyBindBundlesDefaultGuard.ensureDefaultIfMissing(FMLPaths.GAMEDIR.get());
-        }
-
         IEventBus modBus = context.getModEventBus();
         modBus.addListener(PerformanceCompat::onCommonSetup);
+        modBus.addListener(CoreDataFixes::register);
 
-        LOG.info("HollowRealm Fixes (HR Fixes) loaded; APPLY/SKIP reports preparation gates, MERGED reports mixin application");
+        if (FMLEnvironment.dist.isClient()) {
+            KeyBindBundlesDefaultGuard.ensureDefaultIfMissing(FMLPaths.GAMEDIR.get());
+            CovenantClientSetupRestore.register(modBus);
+        }
+
+        LOG.info("HollowRealm Core (formerly HollowRealm Fixes) loaded; APPLY/SKIP reports preparation gates, MERGED reports mixin application");
     }
 
     private static void onCommonSetup(FMLCommonSetupEvent event) {

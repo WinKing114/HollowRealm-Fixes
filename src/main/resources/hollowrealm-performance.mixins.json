@@ -5,22 +5,36 @@
   "plugin": "hollowrealm.performance.HRFixesMixinPlugin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "CoreDataFixesEffectiveResourcesMixin",
+    "RoacwEmptyTagMixin",
     "KubeJsAttackCacheMixin",
     "GoetyFocusCooldownMixin",
     "GoetySEHelperMixin",
     "GoetyMiscCapHelperMixin",
     "GoetyLichdomHelperMixin",
     "CelestweaksLootTableGuardMixin",
-    "IllageAndSpillageAttributesGuardMixin"
+    "IllageAndSpillageAttributesGuardMixin",
+    "DeferredEnigmaticAddonsMixin",
+    "ExactEnigmaticPotionInputMixin"
   ],
   "client": [
+    "GoetyRefreshOverlayPackMixin",
+    "FeaturifyTFCommandsMixin",
+    "BalmWorldGenNullServerGuardMixin",
     "ApotheosisJeiMixin",
     "SocketingJeiLayoutMixin",
     "LodestoneTooltipMixin",
     "ChatLineHeightGuardMixin",
     "FancyMenuGameRendererMixin",
     "FancyMenuPoseStackMixin",
-    "EsoteraScreenScaleMixin"
+    "EsoteraScreenScaleMixin",
+    "FontSplitterAccessor",
+    "JadeModernUIFontMixin",
+    "JadeTooltipHorizontalClampMixin",
+    "JeiRuntimeLeakCleanupMixin",
+    "ArcaneAnvilJeiRecipeMixin",
+    "ApotheosisAugmentingScreenMixin",
+    "TESModernUITextMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -1,7 +1,8 @@
-"""Reproducible Java 17 build, JUnit 5 verification, and packaging for HollowRealm Fixes 2.6.0."""
+"""Reproducible Java 17 build, JUnit 5 verification, and packaging for HollowRealm Core."""
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import os
 import shutil
@@ -11,29 +12,33 @@ import sys
 import zipfile
 from pathlib import Path
 
-VERSION = "2.6.0"
-ARTIFACT_NAME = f"HollowRealm-Fixes-{VERSION}.jar"
+VERSION = "2.7.0"
+ARTIFACT_NAME = f"HollowRealm-Core-{VERSION}.jar"
 FIXED_ZIP_TIME = (2026, 11, 26, 12, 0, 0)
 
 REPO_ROOT = Path(__file__).resolve().parent
-MODPACK_CODE_DIR = REPO_ROOT.parent
-MODPACK_ROOT = MODPACK_CODE_DIR.parent.parent
-MODPACK_BUILD_DIR = MODPACK_ROOT / "build"
-DIST_DIR = MODPACK_CODE_DIR / "dist"
+DIST_DIR = REPO_ROOT / "dist"
 BUILD_DIR = REPO_ROOT / "build"
 MAIN_CLASSES = BUILD_DIR / "classes" / "main"
 TEST_CLASSES = BUILD_DIR / "classes" / "test"
 LIBS_OUT = BUILD_DIR / "libs"
-EVIDENCE_DIR = MODPACK_CODE_DIR / "evidence" / VERSION
+EVIDENCE_DIR = BUILD_DIR / "evidence" / VERSION
 
-JAVA_HOME = Path(os.environ.get("JAVA_HOME", r"C:\Program Files\Zulu\zulu-17"))
-JAVAC = JAVA_HOME / "bin" / "javac.exe"
-JAVA = JAVA_HOME / "bin" / "java.exe"
-JAVAP = JAVA_HOME / "bin" / "javap.exe"
+def jdk_tool(name: str) -> Path:
+    if home := os.environ.get("JAVA_HOME"):
+        return Path(home) / "bin" / (name + (".exe" if os.name == "nt" else ""))
+    if tool := shutil.which(name):
+        return Path(tool)
+    raise SystemExit("Set JAVA_HOME to a Java 17 JDK")
 
-MC_LIBS = Path(r"C:\Users\WinKing\Documents\.minecraft\libraries")
-INSTANCE_MODS = Path(r"C:\Users\WinKing\Documents\.minecraft\versions\HollowRealm\mods")
-GRADLE_CACHE = Path(r"C:\Users\WinKing\.gradle\caches\modules-2\files-2.1")
+
+JAVAC = jdk_tool("javac")
+JAVA = jdk_tool("java")
+JAVAP = jdk_tool("javap")
+
+MC_LIBS = Path(os.environ.get("HR_MC_LIBRARIES", REPO_ROOT.parent / "deps/libraries"))
+INSTANCE_MODS = Path(os.environ.get("HR_COMPILE_MODS", REPO_ROOT.parent / "deps/mods"))
+GRADLE_CACHE = Path(os.environ.get("GRADLE_USER_HOME", Path.home() / ".gradle")) / "caches/modules-2/files-2.1"
 
 FORBIDDEN_REMOVED_STRINGS = (
     b"goetyawaken",
@@ -54,9 +59,13 @@ def sha256_bytes(data: bytes) -> str:
 
 def resolve_compile_classpath() -> tuple[list[Path], Path]:
     client_srg = MC_LIBS / "net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-srg.jar"
+    jei_matches = sorted(INSTANCE_MODS.glob("*jei-1.20.1-forge-*.jar"))
+    jade_matches = sorted(INSTANCE_MODS.glob("*Jade-1.20.1-Forge-*.jar"))
+    if not jei_matches:
+        raise FileNotFoundError(f"Missing JEI jar under {INSTANCE_MODS}")
     relative_libs = [
-        client_srg,
         MC_LIBS / "net/minecraftforge/forge/1.20.1-47.4.29/forge-1.20.1-47.4.29-client.jar",
+        client_srg,
         MC_LIBS / "net/minecraftforge/forge/1.20.1-47.4.29/forge-1.20.1-47.4.29-universal.jar",
         MC_LIBS / "net/minecraftforge/javafmllanguage/1.20.1-47.4.29/javafmllanguage-1.20.1-47.4.29.jar",
         MC_LIBS / "net/minecraftforge/fmlloader/1.20.1-47.4.29/fmlloader-1.20.1-47.4.29.jar",
@@ -73,6 +82,8 @@ def resolve_compile_classpath() -> tuple[list[Path], Path]:
         MC_LIBS / "org/slf4j/slf4j-api/2.0.1/slf4j-api-2.0.1.jar",
         MC_LIBS / "org/apache/maven/maven-artifact/3.8.5/maven-artifact-3.8.5.jar",
         MC_LIBS / "com/mojang/datafixerupper/6.0.8/datafixerupper-6.0.8.jar",
+        MC_LIBS / "com/mojang/logging/1.1.1/logging-1.1.1.jar",
+        MC_LIBS / "com/mojang/authlib/4.0.43/authlib-4.0.43.jar",
         MC_LIBS / "com/mojang/brigadier/1.1.8/brigadier-1.1.8.jar",
         MC_LIBS / "com/google/code/gson/gson/2.10/gson-2.10.jar",
         MC_LIBS / "com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar",
@@ -84,14 +95,42 @@ def resolve_compile_classpath() -> tuple[list[Path], Path]:
         MC_LIBS / "net/minecraftforge/mergetool/1.1.5/mergetool-1.1.5-api.jar",
         INSTANCE_MODS / "[神化] Apotheosis-1.20.1-7.4.8.jar",
         INSTANCE_MODS / "Placebo-1.20.1-8.6.3.jar",
-        INSTANCE_MODS / "[JEI物品管理器] jei-1.20.1-forge-15.57.0.207.jar",
+        INSTANCE_MODS / "tslatentitystatus-forge-1.20.1-1.6.6.jar",
+        next(jar for jar in jei_matches if "15.75.0.244" in jar.name),
         INSTANCE_MODS / "[诡厄巫法] goety-2.5.61.1.jar",
         INSTANCE_MODS / "fancymenu_forge_3.11.0_MC_1.20.1.jar",
         INSTANCE_MODS / "cloth-config-11.1.136-forge.jar",
+        MC_LIBS / "org/joml/joml/1.10.5/joml-1.10.5.jar",
         MC_LIBS / "net/java/dev/jna/jna/5.12.1/jna-5.12.1.jar",
         MC_LIBS / "net/java/dev/jna/jna-platform/5.12.1/jna-platform-5.12.1.jar",
         MC_LIBS / "org/lwjgl/lwjgl-glfw/3.3.1/lwjgl-glfw-3.3.1.jar",
     ]
+    if not jade_matches:
+        raise FileNotFoundError(f"Missing Jade jar under {INSTANCE_MODS}")
+    cp_deps_dir = REPO_ROOT / ".gradle" / "cp-deps"
+    cp_deps_dir.mkdir(parents=True, exist_ok=True)
+    jade_ascii = cp_deps_dir / "jade-compile.jar"
+    shutil.copy2(jade_matches[0], jade_ascii)
+    relative_libs.append(jade_ascii)
+
+    irons_matches = sorted(INSTANCE_MODS.glob("*irons_spellbooks*.jar"))
+    if not irons_matches:
+        raise FileNotFoundError(f"Missing Iron's Spellbooks jar under {INSTANCE_MODS}")
+    irons_ascii = cp_deps_dir / "irons-spellbooks-compile.jar"
+    shutil.copy2(irons_matches[0], irons_ascii)
+    relative_libs.append(irons_ascii)
+
+    async_particles_matches = sorted(INSTANCE_MODS.glob("*AsyncParticles*.jar"))
+    if not async_particles_matches:
+        raise FileNotFoundError(f"Missing AsyncParticles jar (for nested MixinSquared API) under {INSTANCE_MODS}")
+    mixinsquared_api = cp_deps_dir / "MixinSquared-0.3.7-beta.3.jar"
+    with zipfile.ZipFile(async_particles_matches[0], "r") as outer_zf:
+        forge_msq_bytes = outer_zf.read("META-INF/jars/forge-mixinsquared-forge-0.3.7-beta.3.jar")
+    with zipfile.ZipFile(io.BytesIO(forge_msq_bytes), "r") as forge_msq_zf:
+        msq_api_bytes = forge_msq_zf.read("META-INF/jars/MixinSquared-0.3.7-beta.3.jar")
+    mixinsquared_api.write_bytes(msq_api_bytes)
+    relative_libs.append(mixinsquared_api)
+
     missing = [str(p) for p in relative_libs if not p.is_file()]
     if missing:
         raise FileNotFoundError("Missing required build dependencies:\n" + "\n".join(missing))
@@ -195,6 +234,7 @@ def package_and_verify() -> tuple[Path, dict]:
         if p.is_file():
             entries[p.relative_to(resources_dir).as_posix()] = p.read_bytes()
     entries["LICENSE"] = (REPO_ROOT / "LICENSE").read_bytes()
+    entries["MIGRATED-COMPAT-NOTICE.md"] = (REPO_ROOT / "MIGRATED-COMPAT-NOTICE.md").read_bytes()
     for p in MAIN_CLASSES.rglob("*.class"):
         entries[p.relative_to(MAIN_CLASSES).as_posix()] = p.read_bytes()
 
@@ -228,7 +268,7 @@ def package_and_verify() -> tuple[Path, dict]:
     for expected in (
         f'version="{VERSION}"',
         'modId="hollowrealm_performance_compat"',
-        'displayName="HollowRealm Fixes"',
+        'displayName="HollowRealm Core"',
         'license="MIT"',
         'displayTest="IGNORE_SERVER_VERSION"',
     ):
@@ -252,10 +292,23 @@ def package_and_verify() -> tuple[Path, dict]:
     if "public static boolean shouldDisableStructurifyOverlap()" not in javap_out:
         raise AssertionError("javap did not find public static boolean shouldDisableStructurifyOverlap()")
 
+    msq_service_path = "META-INF/services/com.bawnorton.mixinsquared.api.MixinCanceller"
+    if msq_service_path not in entries:
+        raise AssertionError(f"Missing {msq_service_path} service provider file")
+    msq_service_lines = [line.strip() for line in entries[msq_service_path].decode("utf-8").splitlines() if line.strip()]
+    if "hollowrealm.performance.FastJeiTypedItemStackCanceller" not in msq_service_lines:
+        raise AssertionError(f"Unexpected {msq_service_path} contents: {msq_service_lines!r}")
+    if "hollowrealm/performance/FastJeiTypedItemStackCanceller.class" not in class_entries:
+        raise AssertionError("Missing compiled FastJeiTypedItemStackCanceller.class")
+    canceller_javap = run_checked([str(JAVAP), "-p", str(MAIN_CLASSES / "hollowrealm/performance/FastJeiTypedItemStackCanceller.class")]).stdout
+    if "implements com.bawnorton.mixinsquared.api.MixinCanceller" not in canceller_javap:
+        raise AssertionError("FastJeiTypedItemStackCanceller does not implement MixinCanceller")
+
     LIBS_OUT.mkdir(parents=True, exist_ok=True)
     jar_path = LIBS_OUT / ARTIFACT_NAME
+    manifest_path = "META-INF/MANIFEST.MF"
     with zipfile.ZipFile(jar_path, "w", zipfile.ZIP_DEFLATED) as zf:
-        for name in sorted(entries):
+        for name in (manifest_path, *sorted(entries.keys() - {manifest_path})):
             info = zipfile.ZipInfo(name, FIXED_ZIP_TIME)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
@@ -268,9 +321,6 @@ def package_and_verify() -> tuple[Path, dict]:
     dist_jar = DIST_DIR / ARTIFACT_NAME
     shutil.copy2(jar_path, dist_jar)
     (DIST_DIR / f"SHA256SUMS-{VERSION}.txt").write_text(f"{jar_sha} *{ARTIFACT_NAME}\n", encoding="utf-8")
-
-    MODPACK_BUILD_DIR.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(jar_path, MODPACK_BUILD_DIR / f"hollowrealm_fixes-{VERSION}.jar")
 
     build_manifest = {
         "version": VERSION,

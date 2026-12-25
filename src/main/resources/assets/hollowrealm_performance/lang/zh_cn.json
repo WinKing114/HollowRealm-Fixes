@@ -1,5 +1,5 @@
 {
-  "mod.hollowrealm_performance_compat.name": "空洞之境修复",
+  "mod.hollowrealm_performance_compat.name": "空洞之境核心",
   "mod.hollowrealm_performance_compat.description": "面向HollowRealm整合包的定向兼容、分配优化与界面修复模组。",
   "hollowrealm_performance.config.covenant.enable": "启用七重圣约Forge事件纯Java恢复",
   "hollowrealm_performance.config.covenant.skip_if_legacy_js": "检测到旧版KubeJS恢复脚本时自动跳过",
@@ -8,5 +8,8 @@
   "hollowrealm_performance.config.esotera.max_logical_width": "Esotera技能树最大逻辑宽度",
   "hollowrealm_performance.config.esotera.min_logical_height": "Esotera技能树最小逻辑高度",
   "hollowrealm_performance.config.esotera.max_logical_height": "Esotera技能树最大逻辑高度",
-  "hollowrealm_performance.config.esotera.fixed_scale_override": "Esotera技能树固定缩放倍率（0为自动钳制）"
+  "hollowrealm_performance.config.esotera.fixed_scale_override": "Esotera技能树固定缩放倍率（0为自动钳制）",
+  "hollowrealm_performance.config.fastjei.cancel_typed_item_stack": "取消FastJEI的TypedItemStack永久缓存Mixin",
+  "hollowrealm_performance.config.jei.clear_leaked_runtime": "停止JEI时清理模组残留IJeiRuntime引用",
+  "hollowrealm_performance.config.jei.compact_irons_arcane_anvil": "精简铁魔法奥术铁砧JEI注魔展示条目"
 }

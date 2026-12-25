@@ -1,4 +1,4 @@
 Manifest-Version: 1.0
 MixinConfigs: hollowrealm-performance.mixins.json
-Implementation-Title: HollowRealm Fixes
+Implementation-Title: HollowRealm Core
 Implementation-Version: 2.1.0

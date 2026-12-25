@@ -1,10 +1,35 @@
-> This file is the maintainer-facing engineering record for HollowRealm Fixes: class names, test names, artifact hashes and verification scope. Player-facing release notes are in [CHANGELOG.md](../CHANGELOG.md) at the repository root.
+> This file is the maintainer-facing engineering record for HollowRealm Core (formerly HollowRealm Fixes): class names, test names, artifact hashes and verification scope. Player-facing release notes are in [CHANGELOG.md](../CHANGELOG.md) at the repository root.
 
 ---
 
 # Changelog
 
-All notable changes to **HollowRealm Fixes** (formerly **HR Fixes**, mod ID `hollowrealm_performance_compat`) are documented here using [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions. Historical entries (`1.0.0-rc.1` – `2.0.0`) were verified against published JAR binaries, Git commits/tags, and CurseForge file records.
+All notable changes to **HollowRealm Core** (formerly **HollowRealm Fixes** / **HR Fixes**, mod ID `hollowrealm_performance_compat`) are documented here using [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions. Historical entries (`1.0.0-rc.1` – `2.0.0`) were verified against published JAR binaries, Git commits/tags, and CurseForge file records.
+
+## [2.7.0] - 2026-12-25
+
+Display-name transition to **HollowRealm Core**, consolidation of Enigmatic brewing and Critters clam compatibility, four targeted boundary guards (Goety Refresh, ROACW, Featurify × Twilight Forest, Featurify × Balm), and FastJEI 2.5 × JEI 15.75 support.
+
+### Added
+
+- **Enigmatic brewing consolidation** (`DeferredEnigmaticAddonsMixin`, `ExactEnigmaticPotionInputMixin`): Gated all-or-nothing on Enigmatic Legacy `2.30.1` + Enigmatic Addons `1.2.7` bytecode fingerprints; defers `EnigmaticAddons` recipe registration until after parallel setup workers and filters `AddonBrewingRecipe` potion inputs by `EnigmaticPotion` NBT without mutating `Ingredient`. Yields both Mixins when legacy `hr_brew_compat` is co-installed.
+- **Critters clam repair migration** (`CoreDataFixesEffectiveResourcesMixin`, `CoreDataFixes`, pack `hollowrealm_performance_compat:data_fixes`): Rewrites the three `neoforge:loot_table_id` entries in audited `crittersandcompanions:loot_modifiers/inject_clams.json` to `forge:loot_table_id` only when the effective resource matches the audited SHA-256 and no higher-priority custom pack or legacy Tweaks owner takes precedence.
+- **Boundary guards**:
+  - `GoetyRefreshOverlayPackMixin` (client): Fixes `com.chronaljade.client.OverlayPackFinder` overlay resource root for audited Goety Refresh `m1.14-hotfix-2`.
+  - `RoacwEmptyTagMixin` (common): Ignores only the exact zero-byte `data/minecraft/tags/blocks/needs_iron_tool.json` contribution from ROACW `1.2.4` inside `TagLoader`, leaving non-empty user/mod contributions and vanilla error handling intact.
+  - `FeaturifyTFCommandsMixin` (client): Registers native Twilight Forest `4.3.2508` commands inside Featurify `2.0.17`'s temporary `ServerFunctionLibrary` preload dispatcher only on the audited preload call stack.
+  - `BalmWorldGenNullServerGuardMixin` (client): Skips only `ForgeBalmWorldGen`'s failing temporary biome feature lookup when `server == null` on Featurify `2.0.17`'s preload stack with Balm `7.3.44`.
+- **Additional client & compatibility components retained from 2.6.x**: `FastJeiTypedItemStackCanceller` (MixinSquared `MixinCanceller`), `JeiRuntimeLeakCleanupMixin`, `ArcaneAnvilJeiRecipeMixin`, `ApotheosisAugmentingScreenMixin`, `JadeModernUIFontMixin`, `JadeTooltipHorizontalClampMixin`, `FontSplitterAccessor`, `TESModernUITextMixin`, `EsoteraScreenScaleMixin`, `CovenantEventRestore`, `CovenantClientSetupRestore`, and `KeyBindBundlesDefaultGuard`.
+
+### Changed
+
+- Keep mod ID `hollowrealm_performance_compat` and update `displayName` / `Implementation-Title` to `HollowRealm Core` (`2.7.0`), packaging `LICENSE` (MIT) and `MIGRATED-COMPAT-NOTICE.md`.
+- Extend per-version exact SHA-256 gates in `HRFixesMixinPlugin`:
+  - `FontSplitterAccessor`, `JadeModernUIFontMixin`, `JadeTooltipHorizontalClampMixin`: cover both Jade `11.13.3+forge` and `11.13.4+forge` (`JadeFont.class` and `TooltipRenderer.class` are byte-identical across both builds).
+  - `JeiRuntimeLeakCleanupMixin`: cover both JEI `15.56.0.205` and `15.75.0.244` with per-version `JeiStarter.class` SHA-256 verification while keeping `FastJeiTypedItemStackCanceller` strictly gated to FastJEI `2.4`/`2.5` × JEI `15.75.0.244` (`KEEP` on `15.56.0.205`).
+  - `ArcaneAnvilJeiRecipeMixin` & `ArcaneAnvilJeiCompat`: cover both Iron's Spellbooks `1.20.1-3.16.4` and `1.20.1-3.16.5` (including `ArcaneAnvilImbueHandler.class` SHA-256 verification and preserving focused single-scroll `imbueScrolls` queries in `3.16.5`) across audited JEI `15.56`/`15.57`/`15.75`.
+
+*Verification scope: Offline reproducible Java 17 build (`build.py`) against Forge `47.4.29` passes 50 / 50 JUnit 5 tests and structural self-checks (0 failures, 0 errors). Isolated client and dedicated-server runtime verification for the newly added v3 version targets is tracked separately by QA.*
 
 ## [2.4.0] - 2026-11-28
 
@@ -96,7 +121,7 @@ Internal build deployed to the HollowRealm instance; not published to CurseForge
 
 - Close `ChatLineHeightGuardMixin` divide-by-zero edge cases for line spacings in `(-1.0, -8/9)` (e.g. `-0.95`, where `(int)(9 * (spacing + 1)) == 0`), `Double.NaN` and `±Infinity` by validating `(int)(9.0 * (spacing + 1.0)) < 1` and `!Double.isFinite(spacing)`.
 
-[CurseForge file `9703293`](https://www.curseforge.com/minecraft/mc-mods/hollowrealm-fixes/files/9703293) · [GitHub tag `v2.0.1`](https://github.com/WinKing114/HollowRealm-Fixes/releases/tag/v2.0.1) · [Verification notes](docs/VERIFICATION-2.0.1.md) · [Release notes](docs/RELEASE-2.0.1.md)
+[CurseForge file `9703293`](https://www.curseforge.com/minecraft/mc-mods/hollowrealm-fixes/files/9703293) · [GitHub tag `v2.0.1`](https://github.com/WinKing114/HollowRealm-Fixes/releases/tag/v2.0.1)
 
 ## [2.0.0] - 2026-11-15
 
@@ -111,7 +136,7 @@ Internal build deployed to the HollowRealm instance; not published to CurseForge
 
 - Remove 4 inactive or unaudited Mixins (`SorcererWorldgenRandomMixin`, `ZealotWorldgenRandomMixin`, `AttachmentClientMixin`, `QuestPanelLifecycleMixin`) and the orphaned `WorldgenRandom` helper class.
 
-[CurseForge file `9629391`](https://www.curseforge.com/minecraft/mc-mods/hollowrealm-fixes/files/9629391) · [GitHub tag `v2.0.0`](https://github.com/WinKing114/HollowRealm-Fixes/releases/tag/v2.0.0) · [Release notes](docs/RELEASE-2.0.0.md)
+[CurseForge file `9629391`](https://www.curseforge.com/minecraft/mc-mods/hollowrealm-fixes/files/9629391) · [GitHub tag `v2.0.0`](https://github.com/WinKing114/HollowRealm-Fixes/releases/tag/v2.0.0)
 
 ## [1.2.0] - 2026-11-03
 
@@ -192,4 +217,4 @@ Internal build deployed to the HollowRealm instance; not published to CurseForge
 
 ## Installation & Verification Scope
 
-Minecraft `1.20.1` · Forge `[47.4.16, 48)` · Java `17`. Keep only one JAR with mod ID `hollowrealm_performance_compat`. Loading or unit verification of a given release does not retroactively certify historical builds or untested dedicated-server and full-pack client GUI runs; per-release evidence is in `docs/VERIFICATION-*.md`, with artifact identities in [HISTORICAL-ARTIFACTS.json](docs/HISTORICAL-ARTIFACTS.json).
+Minecraft `1.20.1` · Forge `[47.4.16, 48)` · Java `17`. Keep only one JAR with mod ID `hollowrealm_performance_compat`. Loading or unit verification of a given release does not retroactively certify historical builds or untested dedicated-server and full-pack client GUI runs; historical per-release runtime verification records and artifact hashes are archived separately from this source snapshot.

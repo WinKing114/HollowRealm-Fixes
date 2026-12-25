@@ -31,7 +31,7 @@ import org.junit.jupiter.api.io.TempDir;
 class CovenantEventRestoreTest {
     private static final String MODS_PROP = System.getProperty(
             "hrfixes.mods",
-            "C:/Users/WinKing/Documents/.minecraft/versions/HollowRealm/mods");
+            "../deps/mods");
 
     private static final AtomicReference<Object> CAPTURED_EVENT = new AtomicReference<>();
 
@@ -123,6 +123,19 @@ class CovenantEventRestoreTest {
         Files.createDirectories(legacyJs.getParent());
         Files.writeString(legacyJs, "// legacy");
         assertTrue(CovenantEventRestore.isLegacyJsPresent(tempGameDir));
+    }
+
+    @Test
+    void clientSetupRestoreResolvesKeyFieldsAndMethodOnRealCovenantJar() throws Exception {
+        Path modsDir = Path.of(MODS_PROP);
+        Path covenantJar = findJar(modsDir, "covenant_of_the_seven");
+        URL[] urls = new URL[]{covenantJar.toUri().toURL()};
+        try (URLClassLoader loader = new URLClassLoader(urls, CovenantClientSetupRestore.class.getClassLoader())) {
+            Class<?> cls = Class.forName(CovenantClientSetupRestore.CLIENT_SETUP_CLASS, false, loader);
+            assertEquals(net.minecraft.client.KeyMapping.class, cls.getField("CONCEPT_KEYMAPPING").getType());
+            assertEquals(net.minecraft.client.KeyMapping.class, cls.getField("CALAMITY_KEYMAPPING").getType());
+            assertEquals(void.class, cls.getMethod("onClientSetup", net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent.class).getReturnType());
+        }
     }
 
     private static Path findJar(Path modsDir, String needle) throws IOException {

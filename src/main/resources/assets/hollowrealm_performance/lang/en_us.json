@@ -1,5 +1,5 @@
 {
-  "mod.hollowrealm_performance_compat.name": "HollowRealm Fixes",
+  "mod.hollowrealm_performance_compat.name": "HollowRealm Core",
   "mod.hollowrealm_performance_compat.description": "Targeted compatibility, allocation, and UI fixes for HollowRealm.",
   "hollowrealm_performance.config.covenant.enable": "Restore Covenant of the Seven Forge-bus Events",
   "hollowrealm_performance.config.covenant.skip_if_legacy_js": "Skip Restore When Legacy KubeJS Script Exists",
@@ -8,5 +8,8 @@
   "hollowrealm_performance.config.esotera.max_logical_width": "Esotera Maximum Logical Width",
   "hollowrealm_performance.config.esotera.min_logical_height": "Esotera Minimum Logical Height",
   "hollowrealm_performance.config.esotera.max_logical_height": "Esotera Maximum Logical Height",
-  "hollowrealm_performance.config.esotera.fixed_scale_override": "Esotera Fixed Scale Override (0 = Auto Clamp)"
+  "hollowrealm_performance.config.esotera.fixed_scale_override": "Esotera Fixed Scale Override (0 = Auto Clamp)",
+  "hollowrealm_performance.config.fastjei.cancel_typed_item_stack": "Cancel FastJEI TypedItemStack Permanent Cache Mixin",
+  "hollowrealm_performance.config.jei.clear_leaked_runtime": "Clear Leaked IJeiRuntime References on JEI Stop",
+  "hollowrealm_performance.config.jei.compact_irons_arcane_anvil": "Compact Iron's Spellbooks Arcane Anvil JEI Imbue Display"
 }

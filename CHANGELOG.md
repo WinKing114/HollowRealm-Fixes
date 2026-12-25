@@ -1,6 +1,24 @@
 # Changelog
 
-All notable changes to HollowRealm Fixes (formerly HR Fixes). These are player-facing notes; class names, tests, artifact hashes and verification scope are in [docs/CHANGELOG-TECHNICAL.md](docs/CHANGELOG-TECHNICAL.md).
+All notable changes to HollowRealm Core (formerly HollowRealm Fixes / HR Fixes). These are player-facing notes; class names, tests, artifact hashes and verification scope are in [docs/CHANGELOG-TECHNICAL.md](docs/CHANGELOG-TECHNICAL.md).
+
+## [2.7.0] - 2026-12-25
+
+Renames the mod display title to HollowRealm Core, absorbs the standalone Enigmatic brewing compatibility fix and Critters shipwreck clam repair, and adds targeted compatibility fixes for Goety Refresh, ROACW, Featurify, Balm, and FastJEI 2.5.
+
+### Added
+
+- **Enigmatic brewing compatibility**: Merges the standalone `hr-brew-compat` fixes for Enigmatic Legacy `2.30.1` + Enigmatic Addons `1.2.7` so brewing recipes register in the expected order and match `EnigmaticPotion` NBT tags exactly. Yields automatically if the legacy standalone `hr_brew_compat` patch is temporarily co-installed.
+- **Critters shipwreck clam repair**: Takes over the Critters and Companions `2.3.5` clam loot-condition repair from HollowRealm Tweaks (`hollowrealm_performance_compat:data_fixes`), leaving higher-priority custom datapacks and legacy Tweaks owners untouched.
+- **Goety Refresh overlay pack**: Fixes the overlay resource pack root in Goety Refresh `m1.14-hotfix-2` on the client so overlay models, textures, and language assets load cleanly.
+- **ROACW empty block tag**: Neutralizes only ROACW `1.2.4`'s zero-byte `minecraft:needs_iron_tool` block tag contribution without altering other tag entries or pack merge order.
+- **Featurify preload guards**: Registers native Twilight Forest `4.3.2508` commands inside Featurify `2.0.17`'s temporary client preload dispatcher and guards Balm `7.3.44`'s temporary preload null-server lookup without changing normal world generation.
+
+### Changed
+
+- **Display name**: Renamed to **HollowRealm Core** while keeping mod ID `hollowrealm_performance_compat` unchanged (replace old HollowRealm Fixes instead of co-installing).
+- **Jade, JEI, and Iron's Spellbooks version coverage**: Extends audited compatibility checks to cover Jade `11.13.4+forge` (alongside `11.13.3+forge`), JEI `15.56.0.205` runtime leak cleanup (alongside `15.75.0.244`), Iron's Spellbooks `1.20.1-3.16.5` Arcane Anvil JEI compaction (preserving focused single-scroll lookups alongside `1.20.1-3.16.4`), and FastJEI `2.4` / `2.5` against JEI `15.75.0.244` (leaving FastJEI `2.5` × JEI `15.56.0.205` untouched).
+- **Verification scope**: Offline reproducible Java 17 build and 50/50 JUnit 5 unit tests pass against audited dependency inputs; isolated client and dedicated-server runtime verification for updated targets is tracked separately by QA.
 
 ## [2.6.0] - 2026-12-06
 

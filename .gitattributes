@@ -1,1 +1,2 @@
 * text=auto eol=lf
+src/test/resources/fixtures/inject_clams-original.json -text

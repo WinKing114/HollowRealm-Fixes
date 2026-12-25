@@ -1,12 +1,68 @@
 {
   "schema": 1,
   "modId": "hollowrealm_performance_compat",
-  "displayName": "HollowRealm Fixes",
-  "formerName": "HR Fixes",
-  "version": "2.6.0",
+  "displayName": "HollowRealm Core",
+  "formerName": "HollowRealm Fixes",
+  "version": "2.7.0",
   "note": "Machine-readable fix ledger; each live patch is independently gated by HRFixesMixinPlugin.",
   "source": "compiled from src/main/java (Java 17)",
   "livePatches": [
+    {
+      "id": "core_effective_data",
+      "mixin": "CoreDataFixesEffectiveResourcesMixin",
+      "target": "net.minecraft.server.packs.resources.MultiPackResourceManager",
+      "side": "common",
+      "gate": "SERVER_DATA and selected Core pack, effective audited Critters resource, no legacy Tweaks owner",
+      "fixes": "repairs the upstream clam condition IDs without masking higher priority custom data"
+    },
+    {
+      "id": "roacw_empty_tag",
+      "mixin": "RoacwEmptyTagMixin",
+      "target": "net.minecraft.tags.TagLoader",
+      "side": "common",
+      "gate": "ROACW 1.2.4 and exact zero-byte resource from ROACW",
+      "fixes": "neutralizes only the upstream empty needs_iron_tool tag contribution without changing merge order"
+    },
+    {
+      "id": "goety_refresh_overlay",
+      "mixin": "GoetyRefreshOverlayPackMixin",
+      "target": "com.chronaljade.client.OverlayPackFinder",
+      "side": "client",
+      "gate": "Goety Refresh 1.14-hotfix-2 + class fingerprint + unique call site",
+      "fixes": "use the internal overlay root as its resource source"
+    },
+    {
+      "id": "featurify_twilight_commands",
+      "mixin": "FeaturifyTFCommandsMixin",
+      "target": "net.minecraft.server.ServerFunctionLibrary",
+      "side": "client",
+      "gate": "audited Featurify 2.0.17 and Twilight Forest 4.3.2508, exact preload stack",
+      "fixes": "register native Twilight Forest commands only in Featurify's temporary dispatcher"
+    },
+    {
+      "id": "featurify_balm_preload",
+      "mixin": "BalmWorldGenNullServerGuardMixin",
+      "target": "net.blay09.mods.balm.forge.world.ForgeBalmWorldGen",
+      "side": "client",
+      "gate": "audited Featurify 2.0.17 and Balm 7.3.44, exact temporary biome preload stack, absent server",
+      "fixes": "skip only the failing temporary biome feature lookup; leave normal world generation unchanged"
+    },
+    {
+      "id": "enigmatic_brewing_registration_order",
+      "mixin": "DeferredEnigmaticAddonsMixin",
+      "target": "auviotre.enigmatic.addon.EnigmaticAddons",
+      "side": "common",
+      "gate": "Enigmatic Legacy 2.30.1 + Enigmatic Addons 1.2.7 and original brewing class fingerprints; skip when hr_brew_compat is loaded",
+      "fixes": "queues the original Addons callback after parallel workers, including the recipe constructors"
+    },
+    {
+      "id": "enigmatic_brewing_potion_identity",
+      "mixin": "ExactEnigmaticPotionInputMixin",
+      "target": "auviotre.enigmatic.addon.contents.brewing.AddonBrewingRecipe",
+      "side": "common",
+      "gate": "same all-or-nothing gate as enigmatic_brewing_registration_order",
+      "fixes": "filters brewing candidates by EnigmaticPotion NBT without mutating Ingredient or bypassing the original predicate"
+    },
     {
       "id": "l2_kubejs_listener_cache",
       "mixin": "KubeJsAttackCacheMixin",
@@ -60,7 +116,7 @@
       "mixin": "SocketingJeiLayoutMixin",
       "target": "mezz.jei.library.plugins.vanilla.anvil.SmithingRecipeCategory",
       "side": "client",
-      "gate": "APOTHEOSIS + JEI + setRecipe signature + local variable layout",
+      "gate": "APOTHEOSIS + audited JEI 15.56/15.57/15.75 + setRecipe signature and locals; exact Smithing class hash on 15.75",
       "fixes": "link socketing example slots in smithing recipe layout"
     },
     {
@@ -118,6 +174,62 @@
       "side": "client",
       "gate": "esotera loaded + Minecraft setScreen/resizeDisplay/runTick SRG + Window guiScale SRG check",
       "fixes": "clamp GUI scale solely while Esotera SkillScreen is open without mutating global options.guiScale and restore vanilla scale cleanly on close or resize"
+    },
+    {
+      "id": "font_splitter_accessor",
+      "mixin": "FontSplitterAccessor",
+      "target": "net.minecraft.client.gui.Font",
+      "side": "client",
+      "gate": "JADE 11.13.3+forge / 11.13.4+forge + MODERNUI 3.12.0.1 + per-version JadeFont/MixinFontRenderer SHA-256 + Font.m_92865_ SRG check",
+      "fixes": "provide mutable Font.f_92714_ accessor for JadeModernUIFontMixin fallback path when Modern UI text engine is disabled"
+    },
+    {
+      "id": "jade_modernui_font_width",
+      "mixin": "JadeModernUIFontMixin",
+      "target": "snownee.jade.util.JadeFont",
+      "side": "client",
+      "gate": "JADE 11.13.3+forge / 11.13.4+forge + MODERNUI 3.12.0.1 + per-version JadeFont/MixinFontRenderer SHA-256 + Font.m_92865_ SRG check",
+      "fixes": "preserve ModernStringSplitter inside JadeFont.<init> instead of overwriting Font.f_92714_ with vanilla StringSplitter so Jade tooltip width matches ModernTextRenderer TrueType rendering"
+    },
+    {
+      "id": "jade_tooltip_horizontal_clamp",
+      "mixin": "JadeTooltipHorizontalClampMixin",
+      "target": "snownee.jade.overlay.TooltipRenderer",
+      "side": "client",
+      "gate": "JADE 11.13.3+forge / 11.13.4+forge + per-version TooltipRenderer.class SHA-256 + Minecraft/Window/Rect2i SRG check",
+      "fixes": "clamp Jade tooltip horizontal realScale to 92% of GUI-scaled screen width (min 0.5x) so long Chinese lines do not overflow screen edges at 3x/4x GUI scale"
+    },
+    {
+      "id": "jei_runtime_leak_cleanup",
+      "mixin": "JeiRuntimeLeakCleanupMixin",
+      "target": "mezz.jei.library.startup.JeiStarter",
+      "side": "client",
+      "gate": "JEI 15.56.0.205 / 15.75.0.244 + per-version JeiStarter.class SHA-256 + stop()/plugins bytecode shape",
+      "fixes": "clear leaked IJeiRuntime references in Patchouli, Ars Nouveau, ExtraSounds, FTB Library, FTB XMod Compat, and KubeJS when JeiStarter.stop() runs so world switches do not pin stale multi-gigabyte JeiRuntime graphs"
+    },
+    {
+      "id": "irons_arcane_anvil_jei_compact",
+      "mixin": "ArcaneAnvilJeiRecipeMixin",
+      "target": "io.redspace.ironsspellbooks.jei.ArcaneAnvilJeiRecipe",
+      "side": "client",
+      "gate": "IRONS_SPELLBOOKS 1.20.1-3.16.4 / 1.20.1-3.16.5 + audited JEI 15.56/15.57/15.75 + per-version ArcaneAnvilJeiRecipe/ArcaneAnvilRecipeMaker(/ArcaneAnvilImbueHandler) SHA-256 + bytecode shape",
+      "fixes": "compact Iron's Spellbooks Arcane Anvil JEI Type.Imbue bulk display to up to 3 deterministic min-level spells per imbueable item plus full min-level spell index on minecraft:iron_sword while preserving focused 3.16.5 single-scroll lookups and leaving in-game Arcane Anvil crafting untouched"
+    },
+    {
+      "id": "apotheosis_augmenting_screen_zorder",
+      "mixin": "ApotheosisAugmentingScreenMixin",
+      "target": "dev.shadowsoffire.apotheosis.adventure.affix.augmenting.AugmentingScreen",
+      "side": "client",
+      "gate": "APOTHEOSIS 7.4.8 + AugmentingScreen.class SHA-256 + renderBg Font.split/TooltipRenderUtil bytecode shape",
+      "fixes": "render the dark affix tooltip box before affix text lines in AugmentingScreen.renderBg so Modern UI TrueType AA edges blend cleanly over dark background instead of #C6C6C6 GUI texture and drop shadows are preserved"
+    },
+    {
+      "id": "tes_modernui_text_routing",
+      "mixin": "TESModernUITextMixin",
+      "target": "net.tslat.tes.api.util.TESClientUtil",
+      "side": "client",
+      "gate": "TES 1.6.6 + MODERNUI 3.12.0.1 + TESClientUtil/MixinFontRenderer SHA-256 + Font drawInBatch/drawInBatch8xOutline SRG check",
+      "fixes": "route TES DROP_SHADOW and OUTLINED text rendering through Font.drawInBatch/drawInBatch8xOutline (ModernTextRenderer) instead of raw Font.StringRenderOutput, fixing SpecialGlyphs.MISSING tofu boxes and centering width mismatch on entity nameplates"
     }
   ],
   "systemPatches": [
@@ -140,7 +252,32 @@
       "id": "keybind_bundles_default_guard",
       "component": "hollowrealm.performance.KeyBindBundlesDefaultGuard",
       "fixes": "copy config/hollowrealm/defaults/keybind_bundles.json to keybind_bundles.json only when missing on client construction, never overwriting existing player profiles"
+    },
+    {
+      "id": "covenant_client_setup_restore",
+      "component": "hollowrealm.performance.CovenantClientSetupRestore",
+      "fixes": "restore Covenant of the Seven stripped client MOD-bus key registration (CONCEPT_KEYMAPPING/CALAMITY_KEYMAPPING) and ConceptHolderScreen MenuScreens registration"
+    },
+    {
+      "id": "fastjei_typed_item_stack_canceller",
+      "component": "hollowrealm.performance.FastJeiTypedItemStackCanceller",
+      "fixes": "cancel FastJEI 2.4 or 2.5 TypedItemStackMixin via MixinSquared (gated on FastJEI 2.4/2.5 + JEI 15.75.0.244 + SHA-256 + hollowrealm-fixes-client.toml toggle) to restore JEI 15.75 1s expiring TypedItemStack cache while preserving all other FastJEI optimizations"
     }
   ],
-  "scope": "code-level compatibility, crash, and hot-path allocation fixes; data-layer compatibility lives in HollowRealm Tweaks"
+  "scope": "code-level compatibility, crash, and hot-path allocation fixes; data-layer compatibility lives in HollowRealm Tweaks",
+  "dataPatches": [
+    {
+      "id": "clam_conditions",
+      "layer": "SERVER_DATA",
+      "targetMod": "crittersandcompanions",
+      "resources": [
+        {
+          "path": "data/crittersandcompanions/loot_modifiers/inject_clams.json",
+          "sha256": "4273eaa880484a7f3b3ee8567d45b780929822f98b64a785a6ccbce054449355"
+        }
+      ],
+      "description": "Rewrite three neoforge:loot_table_id condition IDs to forge:loot_table_id while keeping original 10% drop chance and pools",
+      "packId": "hollowrealm_performance_compat:data_fixes"
+    }
+  ]
 }

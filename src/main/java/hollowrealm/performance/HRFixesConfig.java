@@ -1,5 +1,6 @@
 package hollowrealm.performance;
 
+import java.nio.file.Path;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 public final class HRFixesConfig {
@@ -54,6 +55,24 @@ public final class HRFixesConfig {
         return CLIENT_SPEC.isLoaded() ? CLIENT.esoteraFixedScaleOverride.get() : 0;
     }
 
+    public static boolean isCancelFastJeiTypedItemStackMixinEnabled() {
+        return CLIENT_SPEC.isLoaded()
+                ? CLIENT.cancelFastJeiTypedItemStackMixin.get()
+                : HRFixesMixinPlugin.readCancelFastJeiConfig();
+    }
+
+    static boolean isCancelFastJeiTypedItemStackMixinEnabled(Path configDir) {
+        return HRFixesMixinPlugin.readCancelFastJeiConfig(configDir);
+    }
+
+    public static boolean isClearLeakedJeiRuntimeOnStopEnabled() {
+        return CLIENT_SPEC.isLoaded() ? CLIENT.clearLeakedJeiRuntimeOnStop.get() : true;
+    }
+
+    public static boolean isCompactIronsSpellbooksArcaneAnvilJeiEnabled() {
+        return CLIENT_SPEC.isLoaded() ? CLIENT.compactIronsSpellbooksArcaneAnvilJei.get() : true;
+    }
+
     public static final class Common {
         public final ForgeConfigSpec.BooleanValue enableCovenantEventRestore;
         public final ForgeConfigSpec.BooleanValue skipCovenantRestoreIfLegacyJsPresent;
@@ -79,6 +98,9 @@ public final class HRFixesConfig {
         public final ForgeConfigSpec.IntValue esoteraMinLogicalHeight;
         public final ForgeConfigSpec.IntValue esoteraMaxLogicalHeight;
         public final ForgeConfigSpec.IntValue esoteraFixedScaleOverride;
+        public final ForgeConfigSpec.BooleanValue cancelFastJeiTypedItemStackMixin;
+        public final ForgeConfigSpec.BooleanValue clearLeakedJeiRuntimeOnStop;
+        public final ForgeConfigSpec.BooleanValue compactIronsSpellbooksArcaneAnvilJei;
 
         private Client(ForgeConfigSpec.Builder builder) {
             builder.push("esotera_ui");
@@ -106,6 +128,24 @@ public final class HRFixesConfig {
                     .comment("Optional fixed integer GUI scale for Esotera SkillScreen (1-8, capped at hardware maximum). Set to 0 to use automatic logical-viewport clamping.")
                     .translation("hollowrealm_performance.config.esotera.fixed_scale_override")
                     .defineInRange("esoteraFixedScaleOverride", 0, 0, 8);
+            builder.pop();
+
+            builder.push("fastjei_compat");
+            this.cancelFastJeiTypedItemStackMixin = builder
+                    .comment("Cancel FastJEI 2.4's TypedItemStackMixin via MixinSquared so JEI 15.75's native 1-second expiring TypedItemStack cache stays active, preventing multi-gigabyte NBT ItemStack heap retention while keeping all other FastJEI optimizations enabled. Requires client restart.")
+                    .translation("hollowrealm_performance.config.fastjei.cancel_typed_item_stack")
+                    .define("cancelFastJeiTypedItemStackMixin", true);
+            builder.pop();
+
+            builder.push("jei_compat");
+            this.clearLeakedJeiRuntimeOnStop = builder
+                    .comment("Clear leaked IJeiRuntime references held by Patchouli, Ars Nouveau, ExtraSounds, FTB Library, FTB XMod Compat, and KubeJS when JeiStarter.stop() runs, preventing multi-gigabyte JEI heap retention across world switches/reloads.")
+                    .translation("hollowrealm_performance.config.jei.clear_leaked_runtime")
+                    .define("clearLeakedJeiRuntimeOnStop", true);
+            this.compactIronsSpellbooksArcaneAnvilJei = builder
+                    .comment("Compact Iron's Spellbooks Arcane Anvil JEI imbue recipe display (max 3 representative min-level spells per imbueable item plus full min-level spell index on iron sword) without altering any in-game Arcane Anvil crafting behavior.")
+                    .translation("hollowrealm_performance.config.jei.compact_irons_arcane_anvil")
+                    .define("compactIronsSpellbooksArcaneAnvilJei", true);
             builder.pop();
         }
     }
